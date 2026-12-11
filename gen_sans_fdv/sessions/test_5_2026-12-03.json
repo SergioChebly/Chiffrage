@@ -1,0 +1,218 @@
+{
+ "id": "test_5_2026-12-03",
+ "client": "test 5",
+ "fichier": "Liste équipements Harmattan Wissous - Sheet1.pdf",
+ "feuille": "Tableau 1",
+ "ligne_entete": 10,
+ "colonne": "Unnamed: 0",
+ "colonne_quantite": null,
+ "cree_par": "",
+ "cree_le": "2026-12-03T15:08:50",
+ "lignes": [
+  {
+   "quantite": null,
+   "quantite_illisible": null,
+   "ligne": 11,
+   "nom": "Ventilation",
+   "normalise": "ventilation",
+   "decision": "Nouveau",
+   "motif": "",
+   "score_texte": 57,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-CAI-01",
+     "libelle": "Caisson de soufflage, de reprise ou d'extraction (VMC)",
+     "confiance": 57
+    },
+    {
+     "id": "CVC-VEN-03",
+     "libelle": "Ventilateur helicoide",
+     "confiance": 48
+    },
+    {
+     "id": "CFA-SON-01",
+     "libelle": "Sonorisation",
+     "confiance": 47
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": null,
+   "quantite_illisible": null,
+   "ligne": 12,
+   "nom": "Courant fort",
+   "normalise": "courant fort",
+   "decision": "Nouveau",
+   "motif": "",
+   "score_texte": 65,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CFO-PRI-01",
+     "libelle": "Prise terminale (courant, RJ45)",
+     "confiance": 65
+    },
+    {
+     "id": "PLB-POR-01",
+     "libelle": "Porte coupe feu",
+     "confiance": 35
+    },
+    {
+     "id": "CVC-RAD-01",
+     "libelle": "Radiant gaz",
+     "confiance": 34
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": null,
+   "quantite_illisible": null,
+   "ligne": 13,
+   "nom": "Portes automatique",
+   "normalise": "porte automatique",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-EXT-02",
+     "libelle": "Extinction gaz automatique",
+     "confiance": 66
+    },
+    {
+     "id": "PLB-POR-01",
+     "libelle": "Porte coupe feu",
+     "confiance": 49
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": null,
+   "quantite_illisible": null,
+   "ligne": 21,
+   "nom": "Eclairage Sécurité",
+   "normalise": "eclairage securite",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 81,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CFO-BAE-01",
+     "libelle": "BAES (Eclairage de securite)",
+     "confiance": 81
+    },
+    {
+     "id": "CFO-ECL-02",
+     "libelle": "Eclairage (Spots)",
+     "confiance": 69
+    },
+    {
+     "id": "CFO-ECL-04",
+     "libelle": "Eclairage (Tube led)",
+     "confiance": 64
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": null,
+   "quantite_illisible": null,
+   "ligne": 23,
+   "nom": "Sécurité Incendie",
+   "normalise": "securite incendie",
+   "decision": "Nouveau",
+   "motif": "",
+   "score_texte": 61,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-SUR-02",
+     "libelle": "Surpresseur incendie",
+     "confiance": 61
+    },
+    {
+     "id": "CFO-RXX-01",
+     "libelle": "R.I.A",
+     "confiance": 57
+    },
+    {
+     "id": "PLB-BOU-01",
+     "libelle": "Bouche incendie voirie",
+     "confiance": 56
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": null,
+   "quantite_illisible": null,
+   "ligne": 25,
+   "nom": "Désenfumage",
+   "normalise": "desenfumage",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 81,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-VEN-02",
+     "libelle": "Ventilateur de desenfumage",
+     "confiance": 81
+    },
+    {
+     "id": "CVC-CHA-11",
+     "libelle": "Chaudiere murale",
+     "confiance": 31
+    },
+    {
+     "id": "CVC-POS-01",
+     "libelle": "Poste de detente gaz",
+     "confiance": 31
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": null,
+   "quantite_illisible": null,
+   "ligne": 28,
+   "nom": "Extincteurs",
+   "normalise": "extincteur",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-EXT-01",
+     "libelle": "Extincteur",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-EJE-01",
+     "libelle": "Ejectoconvecteur",
+     "confiance": 46
+    },
+    {
+     "id": "PLB-DIS-01",
+     "libelle": "Disconnecteur (en direct)",
+     "confiance": 41
+    }
+   ],
+   "choix": null
+  }
+ ],
+ "apprentissage": null,
+ "modifie_le": "2026-12-03T15:08:50"
+}

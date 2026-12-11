@@ -1,0 +1,3445 @@
+{
+ "id": "test_e_2026-12-02",
+ "client": "test é",
+ "fichier": "test_set.xlsx",
+ "feuille": "Sheet1",
+ "ligne_entete": 20,
+ "colonne": "Piscine - Sauna Viessmann",
+ "cree_par": "",
+ "cree_le": "2026-12-02T15:18:45",
+ "lignes": [
+  {
+   "ligne": 21,
+   "nom": "Disconnecteur (sous-traite) existant",
+   "normalise": "disconnecteur sous traite existant",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-DIS-02",
+     "libelle": "Disconnecteur (sous-traite)",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-DIS-01",
+     "libelle": "Disconnecteur (en direct)",
+     "confiance": 65
+    },
+    {
+     "id": "BIO-PIS-26",
+     "libelle": "Piscine - Sous-traitance",
+     "confiance": 61
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 22,
+   "nom": "à remplacer Chaudiere fod 820 kW avec bruleur",
+   "normalise": "remplacer chaudiere fod 820kw bruleur",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "NCL-CHA-04",
+     "libelle": "Chaudiere fod 400-999kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-09",
+     "libelle": "Chaudiere gaz 400-999kW avec bruleur",
+     "confiance": 96
+    },
+    {
+     "id": "NCL-CHA-03",
+     "libelle": "Chaudiere fod 100-399kW avec bruleur",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 23,
+   "nom": "SONDE SIGFOX Trane",
+   "normalise": "sonde sigfox trane",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "NCL-SON-01",
+     "libelle": "Sonde Sigfox",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-20",
+     "libelle": "Piscine - Ph - Sonde",
+     "confiance": 53
+    },
+    {
+     "id": "BIO-PIS-17",
+     "libelle": "Piscine - Ozone - Sonde",
+     "confiance": 49
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 24,
+   "nom": "chaudière bois 1800KW",
+   "normalise": "chaudiere bois 1800kw",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "NCL-CHA-01",
+     "libelle": "Chaudiere bois 1000kw a 2000kw",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-CHA-02",
+     "libelle": "Chaudiere bois >2000kw",
+     "confiance": 90
+    },
+    {
+     "id": "BIO-CHA-01",
+     "libelle": "Chaudiere bois <1000kw",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 25,
+   "nom": "zone Nord WC / Uriinoir",
+   "normalise": "zone nord wc uriinoir",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 74,
+   "candidats": [
+    {
+     "id": "PLB-WCX-01",
+     "libelle": "WC / Urinoir",
+     "confiance": 74
+    },
+    {
+     "id": "PLB-BLO-01",
+     "libelle": "Bloc sanitaire (2 WC, 2 eviers, 1 urinoir)",
+     "confiance": 42
+    },
+    {
+     "id": "CVC-PLA-01",
+     "libelle": "Plancher chauffant (par zone)",
+     "confiance": 39
+    }
+   ],
+   "choix": {
+    "id": "PLB-WCX-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-02T15:54:05"
+   }
+  },
+  {
+   "ligne": 26,
+   "nom": "Schneider Store motorise",
+   "normalise": "schneider store motorise",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "SOT-STO-01",
+     "libelle": "Store motorise",
+     "confiance": 100
+    },
+    {
+     "id": "CFA-SON-01",
+     "libelle": "Sonorisation",
+     "confiance": 40
+    },
+    {
+     "id": "SOT-TOI-01",
+     "libelle": "Toiture terasse ( par m² )",
+     "confiance": 39
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 27,
+   "nom": "Tondeuse autoportée",
+   "normalise": "tondeuse autoportee",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec CVC-BAT-01 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 45,
+   "candidats": [
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 45
+    },
+    {
+     "id": "CVC-BAT-01",
+     "libelle": "Batterie de condensateurs",
+     "confiance": 44
+    },
+    {
+     "id": "CFO-PAR-01",
+     "libelle": "Para-tonnerre",
+     "confiance": 38
+    }
+   ],
+   "choix": {
+    "id": "POR-POR-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-02T15:54:10"
+   }
+  },
+  {
+   "ligne": 28,
+   "nom": "(centrale) Interphone",
+   "normalise": "centrale interphone",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CFA-INT-01",
+     "libelle": "Interphone (centrale)",
+     "confiance": 100
+    },
+    {
+     "id": "CFA-INT-02",
+     "libelle": "Interphone (poste)",
+     "confiance": 68
+    },
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 54
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 29,
+   "nom": "Baie informatique",
+   "normalise": "baie informatique",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 48,
+   "candidats": [
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 48
+    },
+    {
+     "id": "PLB-VAS-01",
+     "libelle": "Vase d'expansion pneumatique",
+     "confiance": 44
+    },
+    {
+     "id": "CFO-TRA-01",
+     "libelle": "Transformateur HT / BT",
+     "confiance": 40
+    }
+   ],
+   "choix": {
+    "id": null,
+    "type": "nouveau",
+    "par": "",
+    "le": "2026-12-02T15:54:11"
+   }
+  },
+  {
+   "ligne": 30,
+   "nom": "Pompe circulateur Aldes",
+   "normalise": "pompe circulateur alde",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-POM-01",
+     "libelle": "Pompe circulateur",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-POM-02",
+     "libelle": "Pompe circulateur jumelee",
+     "confiance": 86
+    },
+    {
+     "id": "PLB-POM-03",
+     "libelle": "Pompe circulation reseau primaire",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 31,
+   "nom": "chaudière fod 2700 kW avec bruleur",
+   "normalise": "chaudiere fod 2700kw bruleur",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "NCL-CHA-05",
+     "libelle": "Chaudiere fod >=1000kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-10",
+     "libelle": "Chaudiere gaz >=1000kW avec bruleur",
+     "confiance": 96
+    },
+    {
+     "id": "NCL-CHA-03",
+     "libelle": "Chaudiere fod 100-399kW avec bruleur",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 32,
+   "nom": "CENTRALE DE TRAITEMENT D'AIR 71000 M³/H",
+   "normalise": "centrale traitement air 71000m3h",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CTA-07",
+     "libelle": "CTA>100000M3/H",
+     "confiance": 90
+    },
+    {
+     "id": "CVC-CTA-04",
+     "libelle": "CTA 5000-10000M3/H",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 33,
+   "nom": "Chaudiere gaz P=290 kW avec bruleur Otis",
+   "normalise": "chaudiere gaz p 290kw bruleur otis",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CHA-08",
+     "libelle": "Chaudiere gaz 100-399kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "NCL-CHA-03",
+     "libelle": "Chaudiere fod 100-399kW avec bruleur",
+     "confiance": 96
+    },
+    {
+     "id": "CVC-BRU-03",
+     "libelle": "BRULEUR GAZ 250-500kW",
+     "confiance": 92
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 34,
+   "nom": "Detection Incendie (centrale) Siemens",
+   "normalise": "detection incendie centrale siemen",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "SSI-DET-02",
+     "libelle": "Detection Incendie (centrale)",
+     "confiance": 100
+    },
+    {
+     "id": "SSI-DET-03",
+     "libelle": "Detection incendie (Detecteur)",
+     "confiance": 79
+    },
+    {
+     "id": "SSI-DET-04",
+     "libelle": "Detection incendie (Detecteur) si maintenance partagee",
+     "confiance": 64
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 35,
+   "nom": "Chaudiere atmospherique 180 kW Viessmann",
+   "normalise": "chaudiere atmospherique 180kw viessmann",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CHA-03",
+     "libelle": "Chaudiere atmospherique 100-399kW",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-02",
+     "libelle": "Chaudiere atmospherique 0-99kW",
+     "confiance": 90
+    },
+    {
+     "id": "CVC-CHA-05",
+     "libelle": "Chaudiere atmospherique >=1000kW",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 36,
+   "nom": "d'azote Vase d'expansion sous presion",
+   "normalise": "azote vase expansion sous presion",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "PLB-VAS-02",
+     "libelle": "Vase d'expansion sous pression d'azote",
+     "confiance": 97
+    },
+    {
+     "id": "PLB-VAS-01",
+     "libelle": "Vase d'expansion pneumatique",
+     "confiance": 63
+    },
+    {
+     "id": "CFO-TRA-01",
+     "libelle": "Transformateur HT / BT",
+     "confiance": 44
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 37,
+   "nom": "Monte-charge",
+   "normalise": "monte charge",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 83,
+   "candidats": [
+    {
+     "id": "CFO-CHA-01",
+     "libelle": "Chargeur 48v",
+     "confiance": 83
+    },
+    {
+     "id": "BIO-CHA-02",
+     "libelle": "Chaudiere bois >2000kw",
+     "confiance": 37
+    },
+    {
+     "id": "BIO-CHA-01",
+     "libelle": "Chaudiere bois <1000kw",
+     "confiance": 37
+    }
+   ],
+   "choix": {
+    "id": null,
+    "type": "nouveau",
+    "par": "",
+    "le": "2026-12-02T15:54:13"
+   }
+  },
+  {
+   "ligne": 38,
+   "nom": "Piscine - Chlore galets pour pediluve à remplacer",
+   "normalise": "piscine chlore galet pediluve remplacer",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PIS-PIS-08",
+     "libelle": "Piscine - Chlore galets pour pediluve",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-09",
+     "libelle": "Piscine - Chlore gazeux",
+     "confiance": 66
+    },
+    {
+     "id": "PIS-PIS-10",
+     "libelle": "Piscine - Chlore liquide",
+     "confiance": 64
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 39,
+   "nom": "Chaudiere fod 45kW avec bruleur à remplacer",
+   "normalise": "chaudiere fod 45kw bruleur remplacer",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "NCL-CHA-02",
+     "libelle": "Chaudiere fod 0-99kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-07",
+     "libelle": "Chaudiere gaz 0-99kW avec bruleur",
+     "confiance": 96
+    },
+    {
+     "id": "NCL-CHA-03",
+     "libelle": "Chaudiere fod 100-399kW avec bruleur",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 40,
+   "nom": "de combustible 520 kw Livraison",
+   "normalise": "combustible 520kw livraison",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-LIV-03",
+     "libelle": "Livraison de combustible <1000kw",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-LIV-02",
+     "libelle": "Livraison de combustible 2000kw a 4000kw",
+     "confiance": 90
+    },
+    {
+     "id": "BIO-LIV-01",
+     "libelle": "Livraison de combustible 1000kw a 2000kw",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 41,
+   "nom": "bassin Piscine Nettoyage",
+   "normalise": "bassin piscine nettoyage",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-10",
+     "libelle": "Piscine - Nettoyage bassin",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-12",
+     "libelle": "Piscine - Nettoyage des lignes d'eau",
+     "confiance": 75
+    },
+    {
+     "id": "BIO-PIS-09",
+     "libelle": "Piscine - Nettoyage bac tampon",
+     "confiance": 72
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 42,
+   "nom": "Défibrillateur DAE",
+   "normalise": "defibrillateur dae",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec CVC-VEN-03 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 48,
+   "candidats": [
+    {
+     "id": "CVC-VEN-02",
+     "libelle": "Ventilateur de desenfumage",
+     "confiance": 48
+    },
+    {
+     "id": "CVC-VEN-03",
+     "libelle": "Ventilateur helicoide",
+     "confiance": 46
+    },
+    {
+     "id": "CVC-RAD-02",
+     "libelle": "Radiateur a eau chaude",
+     "confiance": 46
+    }
+   ],
+   "choix": {
+    "id": null,
+    "type": "nouveau",
+    "par": "",
+    "le": "2026-12-02T15:54:15"
+   }
+  },
+  {
+   "ligne": 43,
+   "nom": "Osmoseur Otis",
+   "normalise": "osmoseur otis",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-OSM-01",
+     "libelle": "Osmoseur",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-ADO-01",
+     "libelle": "Adoucisseur",
+     "confiance": 47
+    },
+    {
+     "id": "LEV-ASC-01",
+     "libelle": "Ascenseur",
+     "confiance": 44
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 44,
+   "nom": "Trane Echangeur tubulaire (horizontal ou vertical)",
+   "normalise": "trane echangeur tubulaire horizontal ou vertical",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-ECH-02",
+     "libelle": "Echangeur tubulaire (horizontal ou vertical)",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-ECH-03",
+     "libelle": "Echangeur vapeur",
+     "confiance": 51
+    },
+    {
+     "id": "CVC-ECH-01",
+     "libelle": "Echangeur a plaques",
+     "confiance": 50
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 45,
+   "nom": "avec bruleur chaudière gaz 930 kW",
+   "normalise": "bruleur chaudiere gaz 930kw",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CHA-09",
+     "libelle": "Chaudiere gaz 400-999kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "NCL-CHA-04",
+     "libelle": "Chaudiere fod 400-999kW avec bruleur",
+     "confiance": 96
+    },
+    {
+     "id": "CVC-CHA-10",
+     "libelle": "Chaudiere gaz >=1000kW avec bruleur",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 46,
+   "nom": "atmospherique P=70 kW Chaudiere",
+   "normalise": "atmospherique p 70kw chaudiere",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CHA-02",
+     "libelle": "Chaudiere atmospherique 0-99kW",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-03",
+     "libelle": "Chaudiere atmospherique 100-399kW",
+     "confiance": 90
+    },
+    {
+     "id": "CVC-CHA-05",
+     "libelle": "Chaudiere atmospherique >=1000kW",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 47,
+   "nom": "Piscine - Robot RDC",
+   "normalise": "piscine robot rdc",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-24",
+     "libelle": "Piscine - Robot",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 62
+    },
+    {
+     "id": "PIS-PIS-05",
+     "libelle": "Piscine - Bac produits",
+     "confiance": 55
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 48,
+   "nom": "a billes de verre Piscine Filtre",
+   "normalise": "bille verre piscine filtre",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-01",
+     "libelle": "Piscine - Filtre a billes de verre",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-02",
+     "libelle": "Piscine - Filtre a sable",
+     "confiance": 68
+    },
+    {
+     "id": "PIS-PIS-14",
+     "libelle": "Piscine - Filtre a diatomees",
+     "confiance": 62
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 49,
+   "nom": "Lave-vaisselle industriel",
+   "normalise": "lave vaisselle industriel",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 63,
+   "candidats": [
+    {
+     "id": "PLB-LAV-01",
+     "libelle": "Lavabo / Evier / Lave-main",
+     "confiance": 63
+    },
+    {
+     "id": "ASS-POM-01",
+     "libelle": "Pompe de relevage",
+     "confiance": 23
+    },
+    {
+     "id": "CFO-OND-01",
+     "libelle": "Onduleur",
+     "confiance": 23
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 50,
+   "nom": "Ballon eau chaued sanitaire echangeurs mixte",
+   "normalise": "ballon eau chaued sanitaire echangeur mixte",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "PLB-BAL-02",
+     "libelle": "Ballon ECS echangeurs mixte",
+     "confiance": 97
+    },
+    {
+     "id": "PLB-BAL-01",
+     "libelle": "Ballon ECS echangeur hydraulique",
+     "confiance": 79
+    },
+    {
+     "id": "PLB-BAL-05",
+     "libelle": "Ballon ECS gaz",
+     "confiance": 73
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 51,
+   "nom": "Ventilateur de désenfumage",
+   "normalise": "ventilateur desenfumage",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-VEN-02",
+     "libelle": "Ventilateur de desenfumage",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-VEN-03",
+     "libelle": "Ventilateur helicoide",
+     "confiance": 58
+    },
+    {
+     "id": "CVC-VEN-01",
+     "libelle": "Ventilateur d'extraction de parking",
+     "confiance": 54
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 52,
+   "nom": "Panoplie eau de ville (Vanne + Compteur + détendeur + Disconnecteur)",
+   "normalise": "panoplie eau ville vanne compteur detendeur disconnecteur",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-PAN-01",
+     "libelle": "Panoplie eau de ville (Vanne + Compteur + Detendeur + Disconnecteur)",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-DIS-01",
+     "libelle": "Disconnecteur (en direct)",
+     "confiance": 55
+    },
+    {
+     "id": "CVC-COM-01",
+     "libelle": "Compteur (Sous-Compteur)",
+     "confiance": 53
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 53,
+   "nom": "Viessmann Cellule haute tension-MT",
+   "normalise": "viessmann cellule haute tension mt",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CFO-CEL-01",
+     "libelle": "Cellule HT-MT",
+     "confiance": 100
+    },
+    {
+     "id": "CFO-POS-01",
+     "libelle": "Poste de livraison H.T./ B.T.",
+     "confiance": 58
+    },
+    {
+     "id": "CFO-TRA-01",
+     "libelle": "Transformateur HT / BT",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 54,
+   "nom": "Chambre froied",
+   "normalise": "chambre froied",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 90,
+   "candidats": [
+    {
+     "id": "CVC-CHA-01",
+     "libelle": "Chambre froide",
+     "confiance": 90
+    },
+    {
+     "id": "PLB-RES-01",
+     "libelle": "Reseaux d'eau chaude/eau froide",
+     "confiance": 40
+    },
+    {
+     "id": "CFO-CHA-01",
+     "libelle": "Chargeur 48v",
+     "confiance": 39
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 55,
+   "nom": "BOIS 690 KW CHAUDIÈRE",
+   "normalise": "bois 690kw chaudiere",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-CHA-01",
+     "libelle": "Chaudiere bois <1000kw",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-CHA-02",
+     "libelle": "Chaudiere bois >2000kw",
+     "confiance": 90
+    },
+    {
+     "id": "NCL-CHA-01",
+     "libelle": "Chaudiere bois 1000kw a 2000kw",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 56,
+   "nom": "Piscine - Analyseur ph et chlore Aldes",
+   "normalise": "piscine analyseur ph chlore alde",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PIS-PIS-03",
+     "libelle": "Piscine - Analyseur ph et chlore",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 67
+    },
+    {
+     "id": "PIS-PIS-07",
+     "libelle": "Piscine - Chlore - sonde",
+     "confiance": 65
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 57,
+   "nom": "Schneider Armoire de climatisation a eau glace",
+   "normalise": "schneider armoire climatisation eau glace",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "CVC-ARM-01",
+     "libelle": "Armoire de climatisation a eau glacee",
+     "confiance": 97
+    },
+    {
+     "id": "CVC-ARM-03",
+     "libelle": "Armoire de climatisation autonome condenseur a eau",
+     "confiance": 75
+    },
+    {
+     "id": "CVC-ARM-02",
+     "libelle": "Armoire de climatisation autonome condenseur à air",
+     "confiance": 69
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 58,
+   "nom": "Chaudeire fod 250KW avec bruleur",
+   "normalise": "chaudeire fod 250kw bruleur",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 90,
+   "candidats": [
+    {
+     "id": "NCL-CHA-03",
+     "libelle": "Chaudiere fod 100-399kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-08",
+     "libelle": "Chaudiere gaz 100-399kW avec bruleur",
+     "confiance": 84
+    },
+    {
+     "id": "NCL-CHA-02",
+     "libelle": "Chaudiere fod 0-99kW avec bruleur",
+     "confiance": 80
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 59,
+   "nom": "débitmètre Piscine",
+   "normalise": "debitmetre piscine",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PIS-PIS-12",
+     "libelle": "Piscine - Debitmetre",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-14",
+     "libelle": "Piscine - Filtre a diatomees",
+     "confiance": 60
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 60,
+   "nom": "Transformateur huate tension / BT",
+   "normalise": "transformateur huate tension basse tension",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 96,
+   "candidats": [
+    {
+     "id": "CFO-TRA-01",
+     "libelle": "Transformateur HT / BT",
+     "confiance": 96
+    },
+    {
+     "id": "CFO-POS-01",
+     "libelle": "Poste de livraison H.T./ B.T.",
+     "confiance": 63
+    },
+    {
+     "id": "CFO-TGB-01",
+     "libelle": "TGBT",
+     "confiance": 56
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 61,
+   "nom": "Exoraction cuisine (Caisson + Gaine) Atlantic",
+   "normalise": "exoraction cuisine caisson gaine atlantic",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 95,
+   "candidats": [
+    {
+     "id": "CVC-EXT-01",
+     "libelle": "Extraction cuisine (Caisson + Gaine)",
+     "confiance": 95
+    },
+    {
+     "id": "CVC-EXT-02",
+     "libelle": "Extraction cuisine (Filtre a graisse des hottes)",
+     "confiance": 57
+    },
+    {
+     "id": "CVC-EXT-03",
+     "libelle": "Extraction cuisine (Filtre a graisse des hottes) sous-traitee",
+     "confiance": 48
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 62,
+   "nom": "Traitement des fumeees",
+   "normalise": "traitement fumeee",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "BIO-TRA-01",
+     "libelle": "Traitement des fumees",
+     "confiance": 97
+    },
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 66
+    },
+    {
+     "id": "CVC-CTA-07",
+     "libelle": "CTA>100000M3/H",
+     "confiance": 66
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 63,
+   "nom": "CTA 268 000 m3/h existant",
+   "normalise": "centrale traitement air 268000m3h existant",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CTA-07",
+     "libelle": "CTA>100000M3/H",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 90
+    },
+    {
+     "id": "CVC-CTA-04",
+     "libelle": "CTA 5000-10000M3/H",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 64,
+   "nom": "Panneau solaire thermique 85 m² Viessmann",
+   "normalise": "panneau solaire thermique 85m2 viessmann",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-PAN-02",
+     "libelle": "Panneau solaire thermique (< 100 m2)",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-11",
+     "libelle": "Piscine - Couverture thermique",
+     "confiance": 54
+    },
+    {
+     "id": "CVC-PAN-01",
+     "libelle": "Panneau rayonnant",
+     "confiance": 49
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 65,
+   "nom": "Otis Centrale de traitement d'air 86 000 m3/h",
+   "normalise": "otis centrale traitement air 86000m3h",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CTA-06",
+     "libelle": "CTA 75000-100000M3/H",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 90
+    },
+    {
+     "id": "CVC-CTA-07",
+     "libelle": "CTA>100000M3/H",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 66,
+   "nom": "CIRCULATION RÉSEAU PRIMAIRE POMPE",
+   "normalise": "circulation reseau primaire pompe",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-POM-03",
+     "libelle": "Pompe circulation reseau primaire",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-POM-04",
+     "libelle": "Pompe circulation reseau secondaire",
+     "confiance": 75
+    },
+    {
+     "id": "PLB-POM-01",
+     "libelle": "Pompe circulateur",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 67,
+   "nom": "(en direct) Disconnecteur",
+   "normalise": "en direct disconnecteur",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-DIS-01",
+     "libelle": "Disconnecteur (en direct)",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-DIS-02",
+     "libelle": "Disconnecteur (sous-traite)",
+     "confiance": 65
+    },
+    {
+     "id": "PLB-PAN-01",
+     "libelle": "Panoplie eau de ville (Vanne + Compteur + Detendeur + Disconnecteur)",
+     "confiance": 55
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 68,
+   "nom": "Batterie trminale Eau / Electrique",
+   "normalise": "batterie trminale eau electrique",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "CVC-BAT-02",
+     "libelle": "Batterie terminale Eau / Electrique",
+     "confiance": 97
+    },
+    {
+     "id": "CVC-BAT-03",
+     "libelle": "Batterie terminale Electrique",
+     "confiance": 91
+    },
+    {
+     "id": "CFO-ARM-02",
+     "libelle": "Armoire electrique",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 69,
+   "nom": "de soufflage, de reprise ou d'extraction VMC Caisson",
+   "normalise": "soufflage reprise ou extraction ventilation mecanique controlee caisson",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CAI-01",
+     "libelle": "Caisson de soufflage, de reprise ou d'extraction (VMC)",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-EXT-01",
+     "libelle": "Extraction cuisine (Caisson + Gaine)",
+     "confiance": 55
+    },
+    {
+     "id": "CVC-TOU-03",
+     "libelle": "Tourelle d'extraction",
+     "confiance": 45
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 70,
+   "nom": "chaude sanitaire echangeur hydraulique Ballon eau",
+   "normalise": "chaude sanitaire echangeur hydraulique ballon eau",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-BAL-01",
+     "libelle": "Ballon ECS echangeur hydraulique",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-BAL-02",
+     "libelle": "Ballon ECS echangeurs mixte",
+     "confiance": 84
+    },
+    {
+     "id": "PLB-BAL-05",
+     "libelle": "Ballon ECS gaz",
+     "confiance": 78
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 71,
+   "nom": "zone Nord Sous-traitance Piscine",
+   "normalise": "zone nord sous traitance piscine",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 93,
+   "candidats": [
+    {
+     "id": "BIO-PIS-26",
+     "libelle": "Piscine - Sous-traitance",
+     "confiance": 93
+    },
+    {
+     "id": "PLB-DIS-02",
+     "libelle": "Disconnecteur (sous-traite)",
+     "confiance": 55
+    },
+    {
+     "id": "BIO-PIS-27",
+     "libelle": "Piscine - Ultrafiltration",
+     "confiance": 52
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 72,
+   "nom": "week-end Piscine Analyse bassin",
+   "normalise": "week end piscine analyse bassin",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PIS-PIS-02",
+     "libelle": "Piscine - Analyse bassin week-end",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-01",
+     "libelle": "Piscine - Analyse bassin",
+     "confiance": 88
+    },
+    {
+     "id": "BIO-PIS-10",
+     "libelle": "Piscine - Nettoyage bassin",
+     "confiance": 59
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 73,
+   "nom": "PISCINE - FLOCULANT - existant",
+   "normalise": "piscine floculant existant",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-04",
+     "libelle": "Piscine - Floculant",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 59
+    },
+    {
+     "id": "BIO-PIS-05",
+     "libelle": "Piscine - Hammam",
+     "confiance": 49
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 74,
+   "nom": "Four mixte cuisine",
+   "normalise": "four mixte cuisine",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec CVC-EXT-02",
+   "score_texte": 53,
+   "candidats": [
+    {
+     "id": "CVC-EXT-01",
+     "libelle": "Extraction cuisine (Caisson + Gaine)",
+     "confiance": 53
+    },
+    {
+     "id": "CVC-EXT-02",
+     "libelle": "Extraction cuisine (Filtre a graisse des hottes)",
+     "confiance": 50
+    },
+    {
+     "id": "CVC-EXT-03",
+     "libelle": "Extraction cuisine (Filtre a graisse des hottes) sous-traitee",
+     "confiance": 45
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 75,
+   "nom": "Interphone (poste) Wilo",
+   "normalise": "interphone poste wilo",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CFA-INT-02",
+     "libelle": "Interphone (poste)",
+     "confiance": 100
+    },
+    {
+     "id": "CFA-INT-01",
+     "libelle": "Interphone (centrale)",
+     "confiance": 68
+    },
+    {
+     "id": "CVC-POS-01",
+     "libelle": "Poste de detente gaz",
+     "confiance": 52
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 76,
+   "nom": "Aerotherme Eau chaude Otis",
+   "normalise": "aerotherme eau chaude otis",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-AER-01",
+     "libelle": "Aerotherme Eau chaude",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-AER-02",
+     "libelle": "Aerotherme gaz",
+     "confiance": 78
+    },
+    {
+     "id": "CVC-BAC-01",
+     "libelle": "Bache eau glacee / eau chaude",
+     "confiance": 53
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 77,
+   "nom": "et griole d'air (nettoyage seul) Diffuseur, bouche",
+   "normalise": "griole air nettoyage seul diffuseur bouche",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 96,
+   "candidats": [
+    {
+     "id": "CVC-DIF-02",
+     "libelle": "Diffuseur, bouche et grille d'air (nettoyage seul)",
+     "confiance": 96
+    },
+    {
+     "id": "CVC-DIF-01",
+     "libelle": "Diffuseur, bouche et grille d'air (contrôle + nettoyage)",
+     "confiance": 81
+    },
+    {
+     "id": "BIO-PIS-12",
+     "libelle": "Piscine - Nettoyage des lignes d'eau",
+     "confiance": 47
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 78,
+   "nom": "Friteuse électrique",
+   "normalise": "friteuse electrique",
+   "decision": "À valider",
+   "motif": "ex aequo avec CFO-ARM-02",
+   "score_texte": 82,
+   "candidats": [
+    {
+     "id": "CVC-CHA-06",
+     "libelle": "Chaudiere electrique",
+     "confiance": 82
+    },
+    {
+     "id": "CFO-ARM-02",
+     "libelle": "Armoire electrique",
+     "confiance": 82
+    },
+    {
+     "id": "CFO-COF-01",
+     "libelle": "Coffret electrique",
+     "confiance": 79
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 79,
+   "nom": "chaleur a eau (pistons, centrifuge, vis, scroll) Groupe frigorifique / popme à",
+   "normalise": "chaleur eau piston centrifuge vis scroll groupe frigorifique popme",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "CVC-GRO-02",
+     "libelle": "Groupe frigorifique / PAC a eau (pistons, centrifuge, vis, scroll)",
+     "confiance": 97
+    },
+    {
+     "id": "CVC-GRO-01",
+     "libelle": "Groupe frigorifique / PAC a air (pistons, centrifuge, vis, scroll)",
+     "confiance": 93
+    },
+    {
+     "id": "CVC-ASS-01",
+     "libelle": "Assecheur d'air frigorifique",
+     "confiance": 50
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 80,
+   "nom": "Livraison de combustible P=9500 kW Grundfos",
+   "normalise": "livraison combustible p 9500kw grundfos",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-LIV-04",
+     "libelle": "Livraison de combustible >4000kw",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-LIV-03",
+     "libelle": "Livraison de combustible <1000kw",
+     "confiance": 90
+    },
+    {
+     "id": "BIO-LIV-02",
+     "libelle": "Livraison de combustible 2000kw a 4000kw",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 81,
+   "nom": "Panneu rayonnant De Dietrich",
+   "normalise": "panneu rayonnant dietrich",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 94,
+   "candidats": [
+    {
+     "id": "CVC-PAN-01",
+     "libelle": "Panneau rayonnant",
+     "confiance": 94
+    },
+    {
+     "id": "CVC-PAN-02",
+     "libelle": "Panneau solaire thermique (< 100 m2)",
+     "confiance": 40
+    },
+    {
+     "id": "CVC-RAD-01",
+     "libelle": "Radiant gaz",
+     "confiance": 39
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 82,
+   "nom": "Split-system R+2",
+   "normalise": "split system r 2",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-SPL-01",
+     "libelle": "Split-system",
+     "confiance": 100
+    },
+    {
+     "id": "CFA-INT-02",
+     "libelle": "Interphone (poste)",
+     "confiance": 31
+    },
+    {
+     "id": "NCL-SON-01",
+     "libelle": "Sonde Sigfox",
+     "confiance": 29
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 83,
+   "nom": "retour Clapet anti",
+   "normalise": "retour clapet anti",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CLA-01",
+     "libelle": "Clapet anti retour",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-CLA-01",
+     "libelle": "Clapet coupe-feu",
+     "confiance": 52
+    },
+    {
+     "id": "CFA-ANT-01",
+     "libelle": "Anti-Intrusion, Contrôle d'Accès (Centrale)",
+     "confiance": 38
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 84,
+   "nom": "Nacelle de netoyage (Toiture)",
+   "normalise": "nacelle netoyage toiture",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 96,
+   "candidats": [
+    {
+     "id": "LEV-NAC-01",
+     "libelle": "Nacelle de nettoyage (Toiture)",
+     "confiance": 96
+    },
+    {
+     "id": "BIO-PIS-13",
+     "libelle": "Piscine - Nettoyage des margelles",
+     "confiance": 57
+    },
+    {
+     "id": "SOT-TOI-01",
+     "libelle": "Toiture terasse ( par m² )",
+     "confiance": 51
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 85,
+   "nom": "Radiateur/convecteur electrique RDC",
+   "normalise": "radiateur convecteur electrique rdc",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-RAD-03",
+     "libelle": "Radiateur/convecteur electrique",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CON-01",
+     "libelle": "Convecteur electrique",
+     "confiance": 87
+    },
+    {
+     "id": "CVC-RAD-02",
+     "libelle": "Radiateur a eau chaude",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 86,
+   "nom": "Camera (Videosurveillance) Carrier",
+   "normalise": "camera videosurveillance carrier",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CFA-CAM-01",
+     "libelle": "Camera (Videosurveillance)",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-SUR-01",
+     "libelle": "Surpresseur eau de ville",
+     "confiance": 39
+    },
+    {
+     "id": "CFA-VID-01",
+     "libelle": "Vidéo-projecteur",
+     "confiance": 37
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 87,
+   "nom": "Bât. A / pompe à chaleur a air (pistons, centrifuge, vis, scroll) Groupe frigorifique",
+   "normalise": "bat pompe chaleur air piston centrifuge vis scroll groupe frigorifique",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-GRO-01",
+     "libelle": "Groupe frigorifique / PAC a air (pistons, centrifuge, vis, scroll)",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-GRO-02",
+     "libelle": "Groupe frigorifique / PAC a eau (pistons, centrifuge, vis, scroll)",
+     "confiance": 96
+    },
+    {
+     "id": "CVC-ASS-01",
+     "libelle": "Assecheur d'air frigorifique",
+     "confiance": 56
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 88,
+   "nom": "Toiture terasue ( par m² )",
+   "normalise": "toiture terasue par m2",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 94,
+   "candidats": [
+    {
+     "id": "SOT-TOI-01",
+     "libelle": "Toiture terasse ( par m² )",
+     "confiance": 94
+    },
+    {
+     "id": "LEV-NAC-01",
+     "libelle": "Nacelle de nettoyage (Toiture)",
+     "confiance": 51
+    },
+    {
+     "id": "SOT-SEC-01",
+     "libelle": "Second oeuvre ( par m2 )",
+     "confiance": 43
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 89,
+   "nom": "BRULEUR GAZ 90KW Wilo",
+   "normalise": "bruleur gaz 90kw wilo",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-BRU-01",
+     "libelle": "BRULEUR GAZ 0-100kW",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-07",
+     "libelle": "Chaudiere gaz 0-99kW avec bruleur",
+     "confiance": 92
+    },
+    {
+     "id": "CVC-BRU-02",
+     "libelle": "BRULEUR GAZ 100-250kW",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 90,
+   "nom": "DOUCHE existant",
+   "normalise": "douche existant",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-DOU-01",
+     "libelle": "Douche",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-13",
+     "libelle": "Piscine - Douches (ensemble)",
+     "confiance": 67
+    },
+    {
+     "id": "CVC-ADO-01",
+     "libelle": "Adoucisseur",
+     "confiance": 45
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 91,
+   "nom": "Vidéo-projecteur - existant",
+   "normalise": "video projecteur existant",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CFA-VID-01",
+     "libelle": "Vidéo-projecteur",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-06",
+     "libelle": "Piscine - Hydroejecteur",
+     "confiance": 52
+    },
+    {
+     "id": "CVC-CON-01",
+     "libelle": "Convecteur electrique",
+     "confiance": 42
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 92,
+   "nom": "Mini-cogeneration Piscine",
+   "normalise": "mini cogeneration piscine",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-07",
+     "libelle": "Piscine - Mini-cogeneration",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-16",
+     "libelle": "Piscine - Ozone - Generateur",
+     "confiance": 60
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 53
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 93,
+   "nom": "Ventilo-convecteur faux plafnod Wilo",
+   "normalise": "ventilo convecteur faux plafnod wilo",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 94,
+   "candidats": [
+    {
+     "id": "CVC-VEN-05",
+     "libelle": "Ventilo-convecteur faux plafond",
+     "confiance": 94
+    },
+    {
+     "id": "CVC-VEN-04",
+     "libelle": "Ventilo-convecteur allege",
+     "confiance": 71
+    },
+    {
+     "id": "CVC-CON-01",
+     "libelle": "Convecteur electrique",
+     "confiance": 55
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 94,
+   "nom": "secondaire Pompe circulation reseau zone Nord",
+   "normalise": "secondaire pompe circulation reseau zone nord",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 96,
+   "candidats": [
+    {
+     "id": "PLB-POM-04",
+     "libelle": "Pompe circulation reseau secondaire",
+     "confiance": 96
+    },
+    {
+     "id": "PLB-POM-03",
+     "libelle": "Pompe circulation reseau primaire",
+     "confiance": 73
+    },
+    {
+     "id": "PLB-POM-01",
+     "libelle": "Pompe circulateur",
+     "confiance": 53
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 95,
+   "nom": "Piscine - Protection caihodique (filtre acier)",
+   "normalise": "piscine protection caihodique filtre acier",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 95,
+   "candidats": [
+    {
+     "id": "BIO-PIS-22",
+     "libelle": "Piscine - Protection cathodique (filtre acier)",
+     "confiance": 95
+    },
+    {
+     "id": "BIO-PIS-02",
+     "libelle": "Piscine - Filtre a sable",
+     "confiance": 57
+    },
+    {
+     "id": "PIS-PIS-14",
+     "libelle": "Piscine - Filtre a diatomees",
+     "confiance": 55
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 96,
+   "nom": "Machine à café",
+   "normalise": "machine cafe",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 40,
+   "candidats": [
+    {
+     "id": "BIO-PIS-05",
+     "libelle": "Piscine - Hammam",
+     "confiance": 40
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 36
+    },
+    {
+     "id": "PIS-PIS-09",
+     "libelle": "Piscine - Chlore gazeux",
+     "confiance": 36
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 97,
+   "nom": "(Standard) zone Nord Eclairage",
+   "normalise": "standard zone nord eclairage",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 93,
+   "candidats": [
+    {
+     "id": "CFO-ECL-03",
+     "libelle": "Eclairage (Standard)",
+     "confiance": 93
+    },
+    {
+     "id": "CFO-ECL-02",
+     "libelle": "Eclairage (Spots)",
+     "confiance": 64
+    },
+    {
+     "id": "CFO-ECL-01",
+     "libelle": "Eclairage (Spots led)",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 98,
+   "nom": "GAZ 130 kw BRULEUR",
+   "normalise": "gaz 130kw bruleur",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-BRU-02",
+     "libelle": "BRULEUR GAZ 100-250kW",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-08",
+     "libelle": "Chaudiere gaz 100-399kW avec bruleur",
+     "confiance": 92
+    },
+    {
+     "id": "CVC-BRU-03",
+     "libelle": "BRULEUR GAZ 250-500kW",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 99,
+   "nom": "1600KW Chaudiere atmospherique (ancien)",
+   "normalise": "1600kw chaudiere atmospherique ancien",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CHA-05",
+     "libelle": "Chaudiere atmospherique >=1000kW",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CHA-02",
+     "libelle": "Chaudiere atmospherique 0-99kW",
+     "confiance": 90
+    },
+    {
+     "id": "CVC-CHA-03",
+     "libelle": "Chaudiere atmospherique 100-399kW",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 100,
+   "nom": "existant d'extraction Tourelle",
+   "normalise": "existant extraction tourelle",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-TOU-03",
+     "libelle": "Tourelle d'extraction",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-VEN-01",
+     "libelle": "Ventilateur d'extraction de parking",
+     "confiance": 57
+    },
+    {
+     "id": "CVC-EXT-02",
+     "libelle": "Extraction cuisine (Filtre a graisse des hottes)",
+     "confiance": 52
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 101,
+   "nom": "Poste de livraison HT/BT R+2",
+   "normalise": "poste livraison haute tension basse tension r 2",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CFO-POS-01",
+     "libelle": "Poste de livraison H.T./ B.T.",
+     "confiance": 100
+    },
+    {
+     "id": "CFO-TRA-01",
+     "libelle": "Transformateur HT / BT",
+     "confiance": 70
+    },
+    {
+     "id": "CFO-CEL-01",
+     "libelle": "Cellule HT-MT",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 102,
+   "nom": "Livraison de cobmustible 3400KW Viessmann",
+   "normalise": "livraison cobmustible 3400kw viessmann",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 92,
+   "candidats": [
+    {
+     "id": "BIO-LIV-02",
+     "libelle": "Livraison de combustible 2000kw a 4000kw",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-LIV-03",
+     "libelle": "Livraison de combustible <1000kw",
+     "confiance": 82
+    },
+    {
+     "id": "BIO-LIV-01",
+     "libelle": "Livraison de combustible 1000kw a 2000kw",
+     "confiance": 82
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 103,
+   "nom": "bruleur Chaudiere gaz 2400 kw avec",
+   "normalise": "bruleur chaudiere gaz 2400kw",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CHA-10",
+     "libelle": "Chaudiere gaz >=1000kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "NCL-CHA-05",
+     "libelle": "Chaudiere fod >=1000kW avec bruleur",
+     "confiance": 96
+    },
+    {
+     "id": "CVC-CHA-09",
+     "libelle": "Chaudiere gaz 400-999kW avec bruleur",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 104,
+   "nom": "humide Colonne",
+   "normalise": "humide colonne",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-COL-01",
+     "libelle": "Colonne humide",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-COL-02",
+     "libelle": "Colonne sèche",
+     "confiance": 68
+    },
+    {
+     "id": "PIS-PIS-10",
+     "libelle": "Piscine - Chlore liquide",
+     "confiance": 37
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 105,
+   "nom": "thermique Piscine Couverture",
+   "normalise": "thermique piscine couverture",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PIS-PIS-11",
+     "libelle": "Piscine - Couverture thermique",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-04",
+     "libelle": "Piscine - Arret technique",
+     "confiance": 54
+    },
+    {
+     "id": "CVC-PAN-02",
+     "libelle": "Panneau solaire thermique (< 100 m2)",
+     "confiance": 54
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 106,
+   "nom": "Distributeur automatique de boissons",
+   "normalise": "distributeur automatique boisson",
+   "decision": "À valider",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 88,
+   "candidats": [
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 88
+    },
+    {
+     "id": "PLB-EXT-02",
+     "libelle": "Extinction gaz automatique",
+     "confiance": 77
+    },
+    {
+     "id": "PLB-VAS-01",
+     "libelle": "Vase d'expansion pneumatique",
+     "confiance": 42
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 107,
+   "nom": "540A Dsjoncteur general",
+   "normalise": "540a dsjoncteur general",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 94,
+   "candidats": [
+    {
+     "id": "CFO-DIS-01",
+     "libelle": "Disjoncteur general <800a",
+     "confiance": 100
+    },
+    {
+     "id": "CFO-TGB-01",
+     "libelle": "TGBT",
+     "confiance": 46
+    },
+    {
+     "id": "PLB-DIS-01",
+     "libelle": "Disconnecteur (en direct)",
+     "confiance": 43
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 108,
+   "nom": "PISCINE - PRÉFILTRE",
+   "normalise": "piscine prefiltre",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-21",
+     "libelle": "Piscine - Prefiltre",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-02",
+     "libelle": "Piscine - Filtre a sable",
+     "confiance": 60
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 57
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 109,
+   "nom": "Ventilateur hélicoïde",
+   "normalise": "ventilateur helicoide",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-VEN-03",
+     "libelle": "Ventilateur helicoide",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-VEN-02",
+     "libelle": "Ventilateur de desenfumage",
+     "confiance": 58
+    },
+    {
+     "id": "CVC-VEN-01",
+     "libelle": "Ventilateur d'extraction de parking",
+     "confiance": 57
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 110,
+   "nom": "de combustible 1500 kW Livraison",
+   "normalise": "combustible 1500kw livraison",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-LIV-01",
+     "libelle": "Livraison de combustible 1000kw a 2000kw",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-LIV-03",
+     "libelle": "Livraison de combustible <1000kw",
+     "confiance": 90
+    },
+    {
+     "id": "BIO-LIV-02",
+     "libelle": "Livraison de combustible 2000kw a 4000kw",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 111,
+   "nom": "fermee Tour aertrefrigerante",
+   "normalise": "fermee tour aertrefrigerante",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 94,
+   "candidats": [
+    {
+     "id": "CVC-TOU-01",
+     "libelle": "Tour aerorefrigerante fermee",
+     "confiance": 94
+    },
+    {
+     "id": "CVC-TOU-02",
+     "libelle": "Tour aerorefrigerante ouverte",
+     "confiance": 78
+    },
+    {
+     "id": "PLB-FON-01",
+     "libelle": "Fontaine refrigeree",
+     "confiance": 44
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 112,
+   "nom": "Extraction cuisinne (Filtre a graisse des hottes)",
+   "normalise": "extraction cuisinne filtre graisse hotte",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 98,
+   "candidats": [
+    {
+     "id": "CVC-EXT-02",
+     "libelle": "Extraction cuisine (Filtre a graisse des hottes)",
+     "confiance": 98
+    },
+    {
+     "id": "CVC-EXT-03",
+     "libelle": "Extraction cuisine (Filtre a graisse des hottes) sous-traitee",
+     "confiance": 86
+    },
+    {
+     "id": "CVC-EXT-01",
+     "libelle": "Extraction cuisine (Caisson + Gaine)",
+     "confiance": 60
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 113,
+   "nom": "Piscioe - Ozone - Sonde Bât B",
+   "normalise": "piscioe ozone sonde bat b",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 95,
+   "candidats": [
+    {
+     "id": "BIO-PIS-17",
+     "libelle": "Piscine - Ozone - Sonde",
+     "confiance": 95
+    },
+    {
+     "id": "BIO-PIS-20",
+     "libelle": "Piscine - Ph - Sonde",
+     "confiance": 70
+    },
+    {
+     "id": "PIS-PIS-07",
+     "libelle": "Piscine - Chlore - sonde",
+     "confiance": 69
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 114,
+   "nom": "Comtpeur d'alimentation d'eau potable, froide, chaude ou d'energie",
+   "normalise": "comtpeur alimentation eau potable froide chaude ou energie",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "CVC-COM-02",
+     "libelle": "Compteur d'alimentation d'eau potable, froide, chaude ou d'energie",
+     "confiance": 97
+    },
+    {
+     "id": "PLB-RES-01",
+     "libelle": "Reseaux d'eau chaude/eau froide",
+     "confiance": 57
+    },
+    {
+     "id": "PLB-BAL-04",
+     "libelle": "Ballon ECS electriques < 500 l (pas de contrôle legio)",
+     "confiance": 45
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 115,
+   "nom": "Roof top zone Nord",
+   "normalise": "roof top zone nord",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 87,
+   "candidats": [
+    {
+     "id": "CVC-ROO-01",
+     "libelle": "Roof top",
+     "confiance": 87
+    },
+    {
+     "id": "BIO-PIS-17",
+     "libelle": "Piscine - Ozone - Sonde",
+     "confiance": 40
+    },
+    {
+     "id": "CVC-PLA-01",
+     "libelle": "Plancher chauffant (par zone)",
+     "confiance": 37
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 116,
+   "nom": "glacee / eau chaude Bache eau",
+   "normalise": "glacee eau chaude bache eau",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-BAC-01",
+     "libelle": "Bache eau glacee / eau chaude",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-RES-01",
+     "libelle": "Reseaux d'eau chaude/eau froide",
+     "confiance": 55
+    },
+    {
+     "id": "CVC-RAD-02",
+     "libelle": "Radiateur a eau chaude",
+     "confiance": 54
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 117,
+   "nom": "Compacteur à déchets",
+   "normalise": "compacteur dechet",
+   "decision": "Nouveau",
+   "motif": "",
+   "score_texte": 56,
+   "candidats": [
+    {
+     "id": "CVC-COM-01",
+     "libelle": "Compteur (Sous-Compteur)",
+     "confiance": 56
+    },
+    {
+     "id": "CFA-LEC-01",
+     "libelle": "Lecteur de badge",
+     "confiance": 42
+    },
+    {
+     "id": "CVC-EJE-01",
+     "libelle": "Ejectoconvecteur",
+     "confiance": 42
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 118,
+   "nom": "Porte automatique Viessmann",
+   "normalise": "porte automatique viessmann",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-EXT-02",
+     "libelle": "Extinction gaz automatique",
+     "confiance": 66
+    },
+    {
+     "id": "PLB-POR-01",
+     "libelle": "Porte coupe feu",
+     "confiance": 49
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 119,
+   "nom": "Quai niveleur",
+   "normalise": "quai niveleur",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec CVC-BRU-03 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 46,
+   "candidats": [
+    {
+     "id": "CVC-BRU-02",
+     "libelle": "BRULEUR GAZ 100-250kW",
+     "confiance": 46
+    },
+    {
+     "id": "CVC-BRU-03",
+     "libelle": "BRULEUR GAZ 250-500kW",
+     "confiance": 46
+    },
+    {
+     "id": "CVC-BRU-01",
+     "libelle": "BRULEUR GAZ 0-100kW",
+     "confiance": 46
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 120,
+   "nom": "Arret technique Piscine - existant",
+   "normalise": "arret technique piscine existant",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PIS-PIS-04",
+     "libelle": "Piscine - Arret technique",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-14",
+     "libelle": "Piscine - Nettoyage locaux techniques",
+     "confiance": 72
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 54
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 121,
+   "nom": "- existant Portillon",
+   "normalise": "existant portillon",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "POR-POR-02",
+     "libelle": "Portillon",
+     "confiance": 100
+    },
+    {
+     "id": "CFA-SON-01",
+     "libelle": "Sonorisation",
+     "confiance": 40
+    },
+    {
+     "id": "CVC-SOR-01",
+     "libelle": "Sorbonne",
+     "confiance": 33
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 122,
+   "nom": "Electrique Batteriie terminale",
+   "normalise": "electrique batteriie terminale",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 98,
+   "candidats": [
+    {
+     "id": "CVC-BAT-03",
+     "libelle": "Batterie terminale Electrique",
+     "confiance": 98
+    },
+    {
+     "id": "CVC-BAT-02",
+     "libelle": "Batterie terminale Eau / Electrique",
+     "confiance": 93
+    },
+    {
+     "id": "CFO-ARM-02",
+     "libelle": "Armoire electrique",
+     "confiance": 58
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 123,
+   "nom": "POT À BOUE",
+   "normalise": "pot boue",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PLB-POT-01",
+     "libelle": "Pot a boue",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-POR-01",
+     "libelle": "Porte coupe feu",
+     "confiance": 43
+    },
+    {
+     "id": "CVC-POU-01",
+     "libelle": "Poutre froide",
+     "confiance": 41
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 124,
+   "nom": "Fntaine refrigeree",
+   "normalise": "fntaine refrigeree",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 95,
+   "candidats": [
+    {
+     "id": "PLB-FON-01",
+     "libelle": "Fontaine refrigeree",
+     "confiance": 95
+    },
+    {
+     "id": "CVC-TOU-01",
+     "libelle": "Tour aerorefrigerante fermee",
+     "confiance": 45
+    },
+    {
+     "id": "CVC-TOU-02",
+     "libelle": "Tour aerorefrigerante ouverte",
+     "confiance": 44
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 125,
+   "nom": "VRV : Partie exterrieure",
+   "normalise": "vrv partie exterrieure",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 95,
+   "candidats": [
+    {
+     "id": "CVC-VRV-01",
+     "libelle": "VRV : Partie exterieure",
+     "confiance": 95
+    },
+    {
+     "id": "CVC-VRV-02",
+     "libelle": "VRV : Partie interieure",
+     "confiance": 84
+    },
+    {
+     "id": "SOT-OUV-01",
+     "libelle": "Ouvrant exterieur (Porte/Fenetre)",
+     "confiance": 47
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 126,
+   "nom": "Nettoyage des margelles Piscine",
+   "normalise": "nettoyage margelle piscine",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-13",
+     "libelle": "Piscine - Nettoyage des margelles",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-10",
+     "libelle": "Piscine - Nettoyage bassin",
+     "confiance": 71
+    },
+    {
+     "id": "BIO-PIS-12",
+     "libelle": "Piscine - Nettoyage des lignes d'eau",
+     "confiance": 71
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 127,
+   "nom": "Filtne à eau",
+   "normalise": "filtne eau",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 85,
+   "candidats": [
+    {
+     "id": "PLB-FIL-01",
+     "libelle": "Filtre a eau",
+     "confiance": 85
+    },
+    {
+     "id": "PIS-PIS-14",
+     "libelle": "Piscine - Filtre a diatomees",
+     "confiance": 42
+    },
+    {
+     "id": "BIO-PIS-21",
+     "libelle": "Piscine - Prefiltre",
+     "confiance": 41
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 128,
+   "nom": "Bât. A Extiction gaz automatique",
+   "normalise": "bat extiction gaz automatique",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 94,
+   "candidats": [
+    {
+     "id": "PLB-EXT-02",
+     "libelle": "Extinction gaz automatique",
+     "confiance": 94
+    },
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 69
+    },
+    {
+     "id": "SSI-DET-01",
+     "libelle": "Detection Gaz",
+     "confiance": 49
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 129,
+   "nom": "Regulation electronique Bât B",
+   "normalise": "regulation electronique bat b",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-REG-01",
+     "libelle": "Regulation electronique",
+     "confiance": 100
+    },
+    {
+     "id": "CFO-GRO-01",
+     "libelle": "Groupe electrogène",
+     "confiance": 47
+    },
+    {
+     "id": "CVC-BAT-03",
+     "libelle": "Batterie terminale Electrique",
+     "confiance": 43
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 130,
+   "nom": "CENTRAEL DE TRAITEMENT D'AIR 9400M3/H",
+   "normalise": "centrael traitement air 9400m3h",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 94,
+   "candidats": [
+    {
+     "id": "CVC-CTA-04",
+     "libelle": "CTA 5000-10000M3/H",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 84
+    },
+    {
+     "id": "CVC-CTA-07",
+     "libelle": "CTA>100000M3/H",
+     "confiance": 84
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 131,
+   "nom": "Nettoyage des goulottes Piscine",
+   "normalise": "nettoyage goulotte piscine",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-11",
+     "libelle": "Piscine - Nettoyage des goulottes",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-12",
+     "libelle": "Piscine - Nettoyage des lignes d'eau",
+     "confiance": 70
+    },
+    {
+     "id": "BIO-PIS-13",
+     "libelle": "Piscine - Nettoyage des margelles",
+     "confiance": 70
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 132,
+   "nom": "Arrosage automatique espaces verts",
+   "normalise": "arrosage automatique espace vert",
+   "decision": "À valider",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 88,
+   "candidats": [
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 88
+    },
+    {
+     "id": "PLB-EXT-02",
+     "libelle": "Extinction gaz automatique",
+     "confiance": 77
+    },
+    {
+     "id": "PLB-VAS-01",
+     "libelle": "Vase d'expansion pneumatique",
+     "confiance": 42
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 133,
+   "nom": "Piscine - Uv - Dechloraminateur Wilo",
+   "normalise": "piscine uv dechloraminateur wilo",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-28",
+     "libelle": "Piscine - Uv - Dechloraminateur",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-09",
+     "libelle": "Piscine - Chlore gazeux",
+     "confiance": 54
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 53
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 134,
+   "nom": "ÉCLAIRAGE (LUMINAIRES DE GRANDE HAUTEUR)",
+   "normalise": "eclairage luminaire grande hauteur",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-ECL-01",
+     "libelle": "Eclairage (Luminaires de grande hauteur)",
+     "confiance": 100
+    },
+    {
+     "id": "CFO-ECL-02",
+     "libelle": "Eclairage (Spots)",
+     "confiance": 56
+    },
+    {
+     "id": "CFO-ECL-04",
+     "libelle": "Eclairage (Tube led)",
+     "confiance": 54
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 135,
+   "nom": "Éolienne",
+   "normalise": "eolienne",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec PLB-COL-02 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 40,
+   "candidats": [
+    {
+     "id": "CVC-SOR-01",
+     "libelle": "Sorbonne",
+     "confiance": 40
+    },
+    {
+     "id": "PLB-COL-02",
+     "libelle": "Colonne sèche",
+     "confiance": 38
+    },
+    {
+     "id": "PLB-VAN-02",
+     "libelle": "Vanne et robinetterie",
+     "confiance": 36
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 136,
+   "nom": "Daikin Chaudiere bois P=2700 kW",
+   "normalise": "daikin chaudiere bois p 2700kw",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-CHA-02",
+     "libelle": "Chaudiere bois >2000kw",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-CHA-01",
+     "libelle": "Chaudiere bois <1000kw",
+     "confiance": 90
+    },
+    {
+     "id": "NCL-CHA-01",
+     "libelle": "Chaudiere bois 1000kw a 2000kw",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 137,
+   "nom": "Para-tonnerre Wilo",
+   "normalise": "para tonnerre wilo",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CFO-PAR-01",
+     "libelle": "Para-tonnerre",
+     "confiance": 100
+    },
+    {
+     "id": "SOT-TOI-01",
+     "libelle": "Toiture terasse ( par m² )",
+     "confiance": 38
+    },
+    {
+     "id": "CVC-SOR-01",
+     "libelle": "Sorbonne",
+     "confiance": 36
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 138,
+   "nom": "Piscine - Hydroejecteur niveau -1",
+   "normalise": "piscine hydroejecteur niveau 1",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-PIS-06",
+     "libelle": "Piscine - Hydroejecteur",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-18",
+     "libelle": "Piscine - Ph +/-",
+     "confiance": 58
+    },
+    {
+     "id": "CFA-VID-01",
+     "libelle": "Vidéo-projecteur",
+     "confiance": 52
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 139,
+   "nom": "- existant Piscine - Analyse bassin",
+   "normalise": "existant piscine analyse bassin",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PIS-PIS-01",
+     "libelle": "Piscine - Analyse bassin",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-02",
+     "libelle": "Piscine - Analyse bassin week-end",
+     "confiance": 88
+    },
+    {
+     "id": "BIO-PIS-10",
+     "libelle": "Piscine - Nettoyage bassin",
+     "confiance": 64
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 140,
+   "nom": "Carrier Silo",
+   "normalise": "carrier silo",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-SIL-01",
+     "libelle": "Silo",
+     "confiance": 100
+    },
+    {
+     "id": "POR-POR-02",
+     "libelle": "Portillon",
+     "confiance": 32
+    },
+    {
+     "id": "LEV-ESC-01",
+     "libelle": "Escalator",
+     "confiance": 32
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 141,
+   "nom": "bois Auxiliaires chaufferie",
+   "normalise": "bois auxiliaire chaufferie",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-AUX-01",
+     "libelle": "Auxiliaires chaufferie bois",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-CHA-02",
+     "libelle": "Chaudiere bois >2000kw",
+     "confiance": 51
+    },
+    {
+     "id": "BIO-CHA-01",
+     "libelle": "Chaudiere bois <1000kw",
+     "confiance": 51
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 142,
+   "nom": "racleuses Echelles",
+   "normalise": "racleuse echelle",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "BIO-ECH-01",
+     "libelle": "Echelles racleuses",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-CON-01",
+     "libelle": "Convoyeur a racleurs",
+     "confiance": 48
+    },
+    {
+     "id": "CVC-CHA-11",
+     "libelle": "Chaudiere murale",
+     "confiance": 40
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 143,
+   "nom": "eau chaude Radiateur a",
+   "normalise": "eau chaude radiateur",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-RAD-02",
+     "libelle": "Radiateur a eau chaude",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-RAD-03",
+     "libelle": "Radiateur/convecteur electrique",
+     "confiance": 58
+    },
+    {
+     "id": "PLB-RES-01",
+     "libelle": "Reseaux d'eau chaude/eau froide",
+     "confiance": 55
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 144,
+   "nom": "Comptuer (Sous-Compteur)",
+   "normalise": "comptuer sous compteur",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "CVC-COM-01",
+     "libelle": "Compteur (Sous-Compteur)",
+     "confiance": 97
+    },
+    {
+     "id": "TEC-NON-01",
+     "libelle": "Non pris en compte",
+     "confiance": 52
+    },
+    {
+     "id": "PLB-DIS-02",
+     "libelle": "Disconnecteur (sous-traite)",
+     "confiance": 45
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 145,
+   "nom": "Horloge mère",
+   "normalise": "horloge mere",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec CFO-BOR-01 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 39,
+   "candidats": [
+    {
+     "id": "PLB-COL-02",
+     "libelle": "Colonne sèche",
+     "confiance": 39
+    },
+    {
+     "id": "CFO-BOR-01",
+     "libelle": "Borne IRVE",
+     "confiance": 38
+    },
+    {
+     "id": "PLB-COL-01",
+     "libelle": "Colonne humide",
+     "confiance": 38
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 146,
+   "nom": "30 000 m3/h CTA",
+   "normalise": "30000m3h centrale traitement air",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CTA-03",
+     "libelle": "CTA 25000-50000M3/H",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 90
+    },
+    {
+     "id": "CVC-CTA-07",
+     "libelle": "CTA>100000M3/H",
+     "confiance": 90
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 147,
+   "nom": "CLIMATISEUR MOBILE Aldes",
+   "normalise": "climatiseur mobile alde",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CLI-02",
+     "libelle": "Climatiseur mobile",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-CLI-01",
+     "libelle": "Climatiseur a eau perdue",
+     "confiance": 66
+    },
+    {
+     "id": "PIS-PIS-15",
+     "libelle": "Piscine - Fond mobile",
+     "confiance": 46
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 148,
+   "nom": "Recuperateur sur conduit de fumee Viessmann",
+   "normalise": "recuperateur sur conduit fumee viessmann",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-REC-01",
+     "libelle": "Recuperateur sur conduit de fumee",
+     "confiance": 100
+    },
+    {
+     "id": "BIO-PIS-23",
+     "libelle": "Piscine - Recuperation de chaleur - dbec",
+     "confiance": 44
+    },
+    {
+     "id": "BIO-TRA-01",
+     "libelle": "Traitement des fumees",
+     "confiance": 41
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 149,
+   "nom": "RDC CHAUDIÈRE GAZ 90KW AVEC BRULEUR",
+   "normalise": "rdc chaudiere gaz 90kw bruleur",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "CVC-CHA-07",
+     "libelle": "Chaudiere gaz 0-99kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "NCL-CHA-02",
+     "libelle": "Chaudiere fod 0-99kW avec bruleur",
+     "confiance": 96
+    },
+    {
+     "id": "CVC-BRU-01",
+     "libelle": "BRULEUR GAZ 0-100kW",
+     "confiance": 92
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 150,
+   "nom": "Grundfos Piscine - Chlore gazeux",
+   "normalise": "grundfos piscine chlore gazeux",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "candidats": [
+    {
+     "id": "PIS-PIS-09",
+     "libelle": "Piscine - Chlore gazeux",
+     "confiance": 100
+    },
+    {
+     "id": "PIS-PIS-07",
+     "libelle": "Piscine - Chlore - sonde",
+     "confiance": 69
+    },
+    {
+     "id": "PIS-PIS-10",
+     "libelle": "Piscine - Chlore liquide",
+     "confiance": 68
+    }
+   ],
+   "choix": null
+  },
+  {
+   "ligne": 151,
+   "nom": "Bloc snitaire (2 WC, 2 eviers, 1 urinoir)",
+   "normalise": "bloc snitaire 2 wc 2 evier 1 urinoir",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 97,
+   "candidats": [
+    {
+     "id": "PLB-BLO-01",
+     "libelle": "Bloc sanitaire (2 WC, 2 eviers, 1 urinoir)",
+     "confiance": 97
+    },
+    {
+     "id": "PLB-WCX-01",
+     "libelle": "WC / Urinoir",
+     "confiance": 72
+    },
+    {
+     "id": "PLB-BAL-05",
+     "libelle": "Ballon ECS gaz",
+     "confiance": 41
+    }
+   ],
+   "choix": null
+  }
+ ],
+ "apprentissage": null,
+ "modifie_le": "2026-12-02T15:54:15"
+}

@@ -1,0 +1,1351 @@
+{
+ "id": "test_5_2026-12-03_2",
+ "client": "test 5",
+ "fichier": "Liste équipements Harmattan Wissous - Sheet1.pdf",
+ "feuille": "Tous les tableaux",
+ "ligne_entete": 2,
+ "colonne": "Désignation",
+ "colonne_quantite": "Quantité",
+ "cree_par": "",
+ "cree_le": "2026-12-03T15:11:36",
+ "lignes": [
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 3,
+   "nom": "Chaudière gaz + bruleur Cuenot puissance 405kW",
+   "normalise": "chaudiere gaz bruleur cuenot puissance 405kw",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-CHA-09",
+     "libelle": "Chaudiere gaz 400-999kW avec bruleur",
+     "confiance": 100
+    },
+    {
+     "id": "NCL-CHA-04",
+     "libelle": "Chaudiere fod 400-999kW avec bruleur",
+     "confiance": 96
+    },
+    {
+     "id": "CVC-BRU-03",
+     "libelle": "BRULEUR GAZ 250-500kW",
+     "confiance": 92
+    }
+   ],
+   "choix": {
+    "id": "CVC-CHA-09",
+    "type": "auto",
+    "par": "",
+    "le": "2026-12-03T15:13:23"
+   }
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 4,
+   "nom": "Pompe de circulation double de marque WILO Stratos D65/1-16",
+   "normalise": "pompe circulation double marque wilo stratos d65 1 16",
+   "decision": "À valider",
+   "motif": "ex aequo avec PLB-POM-03 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 81,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-POM-01",
+     "libelle": "Pompe circulateur",
+     "confiance": 81
+    },
+    {
+     "id": "PLB-POM-03",
+     "libelle": "Pompe circulation reseau primaire",
+     "confiance": 80
+    },
+    {
+     "id": "PLB-POM-04",
+     "libelle": "Pompe circulation reseau secondaire",
+     "confiance": 78
+    }
+   ],
+   "choix": {
+    "id": "PLB-POM-03",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-09T10:32:30"
+   }
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 5,
+   "nom": "Filtre magnétique fpi33 inox à poche + pompe de charge",
+   "normalise": "filtre magnetique fpi33 inox poche pompe charge",
+   "decision": "Nouveau",
+   "motif": "mots absents du libellé : pompe, charge ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 61,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-FIL-01",
+     "libelle": "Filtre a eau",
+     "confiance": 61
+    },
+    {
+     "id": "CFO-CHA-01",
+     "libelle": "Chargeur 48v",
+     "confiance": 52
+    },
+    {
+     "id": "PLB-POM-01",
+     "libelle": "Pompe circulateur",
+     "confiance": 50
+    }
+   ],
+   "choix": {
+    "id": "PLB-FIL-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-09T14:37:29"
+   }
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 6,
+   "nom": "Armoire de règulation",
+   "normalise": "armoire regulation",
+   "decision": "Nouveau",
+   "motif": "",
+   "score_texte": 68,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-REG-01",
+     "libelle": "Regulation electronique",
+     "confiance": 68
+    },
+    {
+     "id": "CFO-ARM-02",
+     "libelle": "Armoire electrique",
+     "confiance": 59
+    },
+    {
+     "id": "CVC-ARM-01",
+     "libelle": "Armoire de climatisation a eau glacee",
+     "confiance": 51
+    }
+   ],
+   "choix": {
+    "id": "CVC-REG-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-09T14:37:31"
+   }
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 7,
+   "nom": "Disconnecteur remplissage DN15",
+   "normalise": "disconnecteur remplissage dn15",
+   "decision": "À valider",
+   "motif": "ex aequo avec PLB-DIS-02 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 83,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-DIS-01",
+     "libelle": "Disconnecteur (en direct)",
+     "confiance": 83
+    },
+    {
+     "id": "PLB-DIS-02",
+     "libelle": "Disconnecteur (sous-traite)",
+     "confiance": 82
+    },
+    {
+     "id": "PLB-PAN-01",
+     "libelle": "Panoplie eau de ville (Vanne + Compteur + Detendeur + Disconnecteur)",
+     "confiance": 64
+    }
+   ],
+   "choix": {
+    "id": "PLB-DIS-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-09T14:37:35"
+   }
+  },
+  {
+   "quantite": 14,
+   "quantite_illisible": null,
+   "ligne": 8,
+   "nom": "Aerothermes à eau supendus",
+   "normalise": "aerotherme eau supendus",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 90,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-AER-01",
+     "libelle": "Aerotherme Eau chaude",
+     "confiance": 90
+    },
+    {
+     "id": "CVC-AER-02",
+     "libelle": "Aerotherme gaz",
+     "confiance": 87
+    },
+    {
+     "id": "CVC-TOU-01",
+     "libelle": "Tour aerorefrigerante fermee",
+     "confiance": 42
+    }
+   ],
+   "choix": {
+    "id": "CVC-AER-01",
+    "type": "auto",
+    "par": "",
+    "le": "2026-12-03T15:13:23"
+   }
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 9,
+   "nom": "Groupe extérieur Climatisation DAIKIN Mono Slpit RKS35CVMB",
+   "normalise": "groupe exterieur climatisation daikin mono slpit rks35cvmb",
+   "decision": "Nouveau",
+   "motif": "mots absents du libellé : groupe, exterieur ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 59,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-ARM-01",
+     "libelle": "Armoire de climatisation a eau glacee",
+     "confiance": 59
+    },
+    {
+     "id": "CVC-CLI-01",
+     "libelle": "Climatiseur a eau perdue",
+     "confiance": 52
+    },
+    {
+     "id": "CVC-ARM-03",
+     "libelle": "Armoire de climatisation autonome condenseur a eau",
+     "confiance": 52
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 10,
+   "nom": "Unité intérieure DAIKIN FTKS35CVMB8",
+   "normalise": "unite interieure daikin ftks35cvmb8",
+   "decision": "À valider",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 79,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-VRV-02",
+     "libelle": "VRV : Partie interieure",
+     "confiance": 79
+    },
+    {
+     "id": "CVC-VRV-01",
+     "libelle": "VRV : Partie exterieure",
+     "confiance": 50
+    },
+    {
+     "id": "CFA-INT-02",
+     "libelle": "Interphone (poste)",
+     "confiance": 46
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 2,
+   "quantite_illisible": null,
+   "ligne": 11,
+   "nom": "Groupe de ventilation mécanique contrôlée (VMC)",
+   "normalise": "groupe ventilation mecanique controlee ventilation mecanique controlee",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 74,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-CAI-01",
+     "libelle": "Caisson de soufflage, de reprise ou d'extraction (VMC)",
+     "confiance": 74
+    },
+    {
+     "id": "PLB-BAL-04",
+     "libelle": "Ballon ECS electriques < 500 l (pas de contrôle legio)",
+     "confiance": 41
+    },
+    {
+     "id": "CVC-REG-01",
+     "libelle": "Regulation electronique",
+     "confiance": 41
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 2,
+   "quantite_illisible": null,
+   "ligne": 12,
+   "nom": "1 TGBT Entrepôt + 1 AD Bureaux",
+   "normalise": "1 tableau general basse tension entrepot 1 ad bureaux",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CFO-TGB-01",
+     "libelle": "TGBT",
+     "confiance": 100
+    },
+    {
+     "id": "CFO-POS-01",
+     "libelle": "Poste de livraison H.T./ B.T.",
+     "confiance": 55
+    },
+    {
+     "id": "CFO-TRA-01",
+     "libelle": "Transformateur HT / BT",
+     "confiance": 54
+    }
+   ],
+   "choix": {
+    "id": "CFO-TGB-01",
+    "type": "auto",
+    "par": "",
+    "le": "2026-12-03T15:13:23"
+   }
+  },
+  {
+   "quantite": 6,
+   "quantite_illisible": null,
+   "ligne": 13,
+   "nom": "Portes sectionnelles motorisées",
+   "normalise": "porte sectionnelle motorisee",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 77,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "SOT-STO-01",
+     "libelle": "Store motorise",
+     "confiance": 77
+    },
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 53
+    },
+    {
+     "id": "PLB-POR-01",
+     "libelle": "Porte coupe feu",
+     "confiance": 53
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 4,
+   "quantite_illisible": null,
+   "ligne": 14,
+   "nom": "Quais niveleurs motorisés",
+   "normalise": "quais niveleur motorise",
+   "decision": "À valider",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 85,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "SOT-STO-01",
+     "libelle": "Store motorise",
+     "confiance": 85
+    },
+    {
+     "id": "CFA-SON-01",
+     "libelle": "Sonorisation",
+     "confiance": 38
+    },
+    {
+     "id": "PLB-OSM-01",
+     "libelle": "Osmoseur",
+     "confiance": 35
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 12,
+   "quantite_illisible": null,
+   "ligne": 15,
+   "nom": "Rideaux métalliques",
+   "normalise": "rideaux metallique",
+   "decision": "Nouveau",
+   "motif": "",
+   "score_texte": 56,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-RID-01",
+     "libelle": "Rideau d'air chaud",
+     "confiance": 56
+    },
+    {
+     "id": "NCL-RES-01",
+     "libelle": "Reseaux d'air",
+     "confiance": 47
+    },
+    {
+     "id": "PLB-RES-02",
+     "libelle": "Reseaux EU, EV, EP",
+     "confiance": 37
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 6,
+   "quantite_illisible": null,
+   "ligne": 16,
+   "nom": "Portes sectionnelles motorisées",
+   "normalise": "porte sectionnelle motorisee",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 77,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "SOT-STO-01",
+     "libelle": "Store motorise",
+     "confiance": 77
+    },
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 53
+    },
+    {
+     "id": "PLB-POR-01",
+     "libelle": "Porte coupe feu",
+     "confiance": 53
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 4,
+   "quantite_illisible": null,
+   "ligne": 17,
+   "nom": "Quais niveleurs motorisés",
+   "normalise": "quais niveleur motorise",
+   "decision": "À valider",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 85,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "SOT-STO-01",
+     "libelle": "Store motorise",
+     "confiance": 85
+    },
+    {
+     "id": "CFA-SON-01",
+     "libelle": "Sonorisation",
+     "confiance": 38
+    },
+    {
+     "id": "PLB-OSM-01",
+     "libelle": "Osmoseur",
+     "confiance": 35
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 18,
+   "nom": "Portail coulissant motorisé",
+   "normalise": "portail coulissant motorise",
+   "decision": "À valider",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 85,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "SOT-STO-01",
+     "libelle": "Store motorise",
+     "confiance": 85
+    },
+    {
+     "id": "CFA-SON-01",
+     "libelle": "Sonorisation",
+     "confiance": 38
+    },
+    {
+     "id": "PLB-OSM-01",
+     "libelle": "Osmoseur",
+     "confiance": 35
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 19,
+   "nom": "Bornes escamotables",
+   "normalise": "borne escamotable",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 81,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CFO-BOR-01",
+     "libelle": "Borne IRVE",
+     "confiance": 81
+    },
+    {
+     "id": "CVC-SOR-01",
+     "libelle": "Sorbonne",
+     "confiance": 43
+    },
+    {
+     "id": "PLB-POT-01",
+     "libelle": "Pot a boue",
+     "confiance": 34
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 20,
+   "nom": "Tourniquet",
+   "normalise": "tourniquet",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec POR-POR-01 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 39,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-REG-01",
+     "libelle": "Regulation electronique",
+     "confiance": 39
+    },
+    {
+     "id": "POR-POR-01",
+     "libelle": "Porte automatique",
+     "confiance": 38
+    },
+    {
+     "id": "SOT-STO-01",
+     "libelle": "Store motorise",
+     "confiance": 35
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 35,
+   "quantite_illisible": null,
+   "ligne": 21,
+   "nom": "Blocs autonomes éclairage de sécurité (BAES)",
+   "normalise": "bloc autonome eclairage securite bloc autonome eclairage securite",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 94,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CFO-BAE-01",
+     "libelle": "BAES (Eclairage de securite)",
+     "confiance": 94
+    },
+    {
+     "id": "CFO-ECL-02",
+     "libelle": "Eclairage (Spots)",
+     "confiance": 50
+    },
+    {
+     "id": "CFO-ECL-04",
+     "libelle": "Eclairage (Tube led)",
+     "confiance": 47
+    }
+   ],
+   "choix": {
+    "id": "CFO-BAE-01",
+    "type": "auto",
+    "par": "",
+    "le": "2026-12-03T15:13:23"
+   }
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 22,
+   "nom": "BAPI",
+   "normalise": "bapi",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 39,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "POR-BAR-01",
+     "libelle": "Barrière",
+     "confiance": 39
+    },
+    {
+     "id": "ASS-BAC-01",
+     "libelle": "Bac a graisse",
+     "confiance": 32
+    },
+    {
+     "id": "PIS-PIS-05",
+     "libelle": "Piscine - Bac produits",
+     "confiance": 28
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 23,
+   "nom": "Centrale alarme incendie type 4",
+   "normalise": "centrale alarme incendie type 4",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 86,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "SSI-DET-02",
+     "libelle": "Detection Incendie (centrale)",
+     "confiance": 86
+    },
+    {
+     "id": "CFA-INT-01",
+     "libelle": "Interphone (centrale)",
+     "confiance": 66
+    },
+    {
+     "id": "PLB-BOU-01",
+     "libelle": "Bouche incendie voirie",
+     "confiance": 57
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 12,
+   "quantite_illisible": null,
+   "ligne": 24,
+   "nom": "Déclencheurs manuels alarme incendie",
+   "normalise": "declencheur manuel alarme incendie",
+   "decision": "À valider",
+   "motif": "ex aequo avec CFO-RXX-01 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 73,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-SUR-02",
+     "libelle": "Surpresseur incendie",
+     "confiance": 73
+    },
+    {
+     "id": "CFO-RXX-01",
+     "libelle": "R.I.A",
+     "confiance": 72
+    },
+    {
+     "id": "PLB-BOU-01",
+     "libelle": "Bouche incendie voirie",
+     "confiance": 72
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 25,
+   "nom": "Désenfumage Escaliers bureaux - Ouvrant mécanique - Commande méca",
+   "normalise": "desenfumage escalier bureaux ouvrant mecanique commande meca",
+   "decision": "Nouveau",
+   "motif": "mots absents du libellé : ouvrant, mecanique ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 65,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-VEN-02",
+     "libelle": "Ventilateur de desenfumage",
+     "confiance": 65
+    },
+    {
+     "id": "SOT-OUV-01",
+     "libelle": "Ouvrant exterieur (Porte/Fenetre)",
+     "confiance": 43
+    },
+    {
+     "id": "CVC-CAI-01",
+     "libelle": "Caisson de soufflage, de reprise ou d'extraction (VMC)",
+     "confiance": 38
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 4,
+   "quantite_illisible": null,
+   "ligne": 26,
+   "nom": "Désenfumage Canton 1/2/3/4 - Ouvrant pneumatique (Qté=12) - Commande O/F (Qté = 4)",
+   "normalise": "desenfumage canton 1 2 3 4 ouvrant pneumatique qte 12 commande o f qte 4",
+   "decision": "Nouveau",
+   "motif": "mots absents du libellé : ouvrant, pneumatique ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 62,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-VEN-02",
+     "libelle": "Ventilateur de desenfumage",
+     "confiance": 62
+    },
+    {
+     "id": "PLB-VAS-01",
+     "libelle": "Vase d'expansion pneumatique",
+     "confiance": 55
+    },
+    {
+     "id": "SOT-OUV-01",
+     "libelle": "Ouvrant exterieur (Porte/Fenetre)",
+     "confiance": 44
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 27,
+   "nom": "Désenfumage Zone Quai - Ouvrant pneumatique (Qté=1) - Commande O/F (Qté = 1)",
+   "normalise": "desenfumage zone quai ouvrant pneumatique qte 1 commande o f qte 1",
+   "decision": "Nouveau",
+   "motif": "mots absents du libellé : zone, ouvrant, pneumatique ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 59,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-VEN-02",
+     "libelle": "Ventilateur de desenfumage",
+     "confiance": 59
+    },
+    {
+     "id": "PLB-VAS-01",
+     "libelle": "Vase d'expansion pneumatique",
+     "confiance": 54
+    },
+    {
+     "id": "SOT-OUV-01",
+     "libelle": "Ouvrant exterieur (Porte/Fenetre)",
+     "confiance": 44
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 5,
+   "quantite_illisible": null,
+   "ligne": 28,
+   "nom": "Extincteur POUDRE",
+   "normalise": "extincteur poudre",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 88,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-EXT-01",
+     "libelle": "Extincteur",
+     "confiance": 88
+    },
+    {
+     "id": "PLB-POM-01",
+     "libelle": "Pompe circulateur",
+     "confiance": 43
+    },
+    {
+     "id": "SOT-OUV-01",
+     "libelle": "Ouvrant exterieur (Porte/Fenetre)",
+     "confiance": 43
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 36,
+   "quantite_illisible": null,
+   "ligne": 29,
+   "nom": "Extincteur EAU",
+   "normalise": "extincteur eau",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 93,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-EXT-01",
+     "libelle": "Extincteur",
+     "confiance": 93
+    },
+    {
+     "id": "PLB-EXT-02",
+     "libelle": "Extinction gaz automatique",
+     "confiance": 48
+    },
+    {
+     "id": "CFA-LEC-01",
+     "libelle": "Lecteur de badge",
+     "confiance": 45
+    }
+   ],
+   "choix": {
+    "id": "PLB-EXT-01",
+    "type": "auto",
+    "par": "",
+    "le": "2026-12-03T15:13:23"
+   }
+  },
+  {
+   "quantite": 8,
+   "quantite_illisible": null,
+   "ligne": 30,
+   "nom": "Extincteur CO2",
+   "normalise": "extincteur co2",
+   "decision": "Auto",
+   "motif": "",
+   "score_texte": 100,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-EXT-01",
+     "libelle": "Extincteur",
+     "confiance": 100
+    },
+    {
+     "id": "CVC-EJE-01",
+     "libelle": "Ejectoconvecteur",
+     "confiance": 46
+    },
+    {
+     "id": "PLB-DIS-01",
+     "libelle": "Disconnecteur (en direct)",
+     "confiance": 41
+    }
+   ],
+   "choix": {
+    "id": "PLB-EXT-01",
+    "type": "auto",
+    "par": "",
+    "le": "2026-12-03T15:13:23"
+   }
+  },
+  {
+   "quantite": null,
+   "quantite_illisible": "?",
+   "ligne": 31,
+   "nom": "Lithium",
+   "normalise": "lithium",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec CVC-CLI-02 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 34,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-SPL-01",
+     "libelle": "Split-system",
+     "confiance": 34
+    },
+    {
+     "id": "CVC-CLI-02",
+     "libelle": "Climatiseur mobile",
+     "confiance": 34
+    },
+    {
+     "id": "PLB-COL-01",
+     "libelle": "Colonne humide",
+     "confiance": 27
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 32,
+   "nom": "Séparateur hydrocarbures vers bassin EP existant - Capacité Estimée 2,5m3",
+   "normalise": "separateur hydrocarbure vers bassin ep existant capacite estimee 2.5m3",
+   "decision": "Nouveau",
+   "motif": "mots absents du libellé : bassin, ep ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 67,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-FOS-01",
+     "libelle": "Fosse hydrocarbures / Decanteur",
+     "confiance": 67
+    },
+    {
+     "id": "BIO-PIS-10",
+     "libelle": "Piscine - Nettoyage bassin",
+     "confiance": 43
+    },
+    {
+     "id": "PIS-PIS-01",
+     "libelle": "Piscine - Analyse bassin",
+     "confiance": 42
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 33,
+   "nom": "Séparateur hydrocarbures vers nouvelle zone aménagée - Capacité Estimée 2,5m3",
+   "normalise": "separateur hydrocarbure vers nouvelle zone amenagee capacite estimee 2.5m3",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 67,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-FOS-01",
+     "libelle": "Fosse hydrocarbures / Decanteur",
+     "confiance": 67
+    },
+    {
+     "id": "BIO-PIS-06",
+     "libelle": "Piscine - Hydroejecteur",
+     "confiance": 47
+    },
+    {
+     "id": "CVC-PLA-01",
+     "libelle": "Plancher chauffant (par zone)",
+     "confiance": 37
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 34,
+   "nom": "Terrasse principale 5 350 M2 environ - Etanchéité autoprotégée",
+   "normalise": "terrasse principale 5350m2 environ etancheite autoprotegee",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 46,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "SOT-TOI-01",
+     "libelle": "Toiture terasse ( par m² )",
+     "confiance": 46
+    },
+    {
+     "id": "ASS-BAC-01",
+     "libelle": "Bac a graisse",
+     "confiance": 40
+    },
+    {
+     "id": "CVC-CAS-01",
+     "libelle": "Cassette",
+     "confiance": 39
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 35,
+   "nom": "Petite OUEST 300 M2 environ - Etanchéité autoprotégée",
+   "normalise": "petite ouest 300m2 environ etancheite autoprotegee",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 65,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-POM-01",
+     "libelle": "Pompe a chaleur (petite, air ou eau)",
+     "confiance": 65
+    },
+    {
+     "id": "PLB-EXT-01",
+     "libelle": "Extincteur",
+     "confiance": 44
+    },
+    {
+     "id": "CVC-CAS-01",
+     "libelle": "Cassette",
+     "confiance": 41
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 36,
+   "nom": "Petite EST 160 M2 environ - Etanchéité autoprotégée",
+   "normalise": "petite est 160m2 environ etancheite autoprotegee",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 65,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-POM-01",
+     "libelle": "Pompe a chaleur (petite, air ou eau)",
+     "confiance": 65
+    },
+    {
+     "id": "PLB-EXT-01",
+     "libelle": "Extincteur",
+     "confiance": 44
+    },
+    {
+     "id": "CVC-CAS-01",
+     "libelle": "Cassette",
+     "confiance": 41
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 37,
+   "nom": "3 petites terrasses intermédiaires EST 30+10+25 M2 environ - Etanchéité autoprotégée",
+   "normalise": "3 petite terrasse intermediaire est 30 10 25m2 environ etancheite autoprotegee",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 46,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-POM-01",
+     "libelle": "Pompe a chaleur (petite, air ou eau)",
+     "confiance": 46
+    },
+    {
+     "id": "SOT-TOI-01",
+     "libelle": "Toiture terasse ( par m² )",
+     "confiance": 43
+    },
+    {
+     "id": "CVC-PAN-02",
+     "libelle": "Panneau solaire thermique (< 100 m2)",
+     "confiance": 42
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 38,
+   "nom": "1 balcon - Etanchéité autoprotégée",
+   "normalise": "1 balcon etancheite autoprotegee",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec BIO-PIS-15 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 36,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CFO-BAC-01",
+     "libelle": "Bache a condensats",
+     "confiance": 36
+    },
+    {
+     "id": "BIO-PIS-15",
+     "libelle": "Piscine - Ozone - Ballon",
+     "confiance": 35
+    },
+    {
+     "id": "CFA-LEC-01",
+     "libelle": "Lecteur de badge",
+     "confiance": 31
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 39,
+   "nom": "PELOUSES",
+   "normalise": "pelouse",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 36,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "BIO-ECH-01",
+     "libelle": "Echelles racleuses",
+     "confiance": 36
+    },
+    {
+     "id": "PLB-DOU-01",
+     "libelle": "Douche",
+     "confiance": 32
+    },
+    {
+     "id": "BIO-PIS-26",
+     "libelle": "Piscine - Sous-traitance",
+     "confiance": 31
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 40,
+   "nom": "ENTRETIEN DES ARBUSTES et MASSIFS",
+   "normalise": "entretien arbuste massif",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 42,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "PLB-MAI-01",
+     "libelle": "Maintien de pression",
+     "confiance": 42
+    },
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 38
+    },
+    {
+     "id": "CVC-CTA-06",
+     "libelle": "CTA 75000-100000M3/H",
+     "confiance": 38
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 41,
+   "nom": "Évacuation des déchets et acheminement en centre de retraitement spécialisé",
+   "normalise": "evacuation dechet acheminement en centre retraitement specialise",
+   "decision": "À valider",
+   "motif": "ex aequo avec CVC-CTA-06 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 73,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-CTA-05",
+     "libelle": "CTA 50000-75000M3/H",
+     "confiance": 73
+    },
+    {
+     "id": "CVC-CTA-06",
+     "libelle": "CTA 75000-100000M3/H",
+     "confiance": 73
+    },
+    {
+     "id": "CVC-CTA-04",
+     "libelle": "CTA 5000-10000M3/H",
+     "confiance": 73
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 42,
+   "nom": "RAMASSAGE DES FEUILLES",
+   "normalise": "ramassage feuille",
+   "decision": "Nouveau",
+   "motif": "nom surtout composé de mots inconnus de la base",
+   "score_texte": 42,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "BIO-ECH-01",
+     "libelle": "Echelles racleuses",
+     "confiance": 42
+    },
+    {
+     "id": "BIO-PIS-02",
+     "libelle": "Piscine - Filtre a sable",
+     "confiance": 35
+    },
+    {
+     "id": "BIO-TRA-01",
+     "libelle": "Traitement des fumees",
+     "confiance": 34
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 43,
+   "nom": "Dératisation – Désinsectisation – Désinfection",
+   "normalise": "deratisation desinsectisation desinfection",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec BIO-PIS-07 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 42,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-ARM-03",
+     "libelle": "Armoire de climatisation autonome condenseur a eau",
+     "confiance": 42
+    },
+    {
+     "id": "BIO-PIS-07",
+     "libelle": "Piscine - Mini-cogeneration",
+     "confiance": 42
+    },
+    {
+     "id": "SSI-DET-03",
+     "libelle": "Detection incendie (Detecteur)",
+     "confiance": 42
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 44,
+   "nom": "GTB",
+   "normalise": "gtb",
+   "decision": "À valider",
+   "motif": "",
+   "score_texte": 79,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CFA-GTB-01",
+     "libelle": "GTB / GTC",
+     "confiance": 79
+    },
+    {
+     "id": "CVC-RAD-01",
+     "libelle": "Radiant gaz",
+     "confiance": 20
+    },
+    {
+     "id": "CFO-ECL-04",
+     "libelle": "Eclairage (Tube led)",
+     "confiance": 20
+    }
+   ],
+   "choix": null
+  },
+  {
+   "quantite": null,
+   "quantite_illisible": "?",
+   "ligne": 45,
+   "nom": "RIA",
+   "normalise": "robinet incendie arme",
+   "decision": "Auto",
+   "motif": "correspondance exacte",
+   "score_texte": 100,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CFO-RXX-01",
+     "libelle": "R.I.A",
+     "confiance": 100
+    },
+    {
+     "id": "PLB-BOU-01",
+     "libelle": "Bouche incendie voirie",
+     "confiance": 56
+    },
+    {
+     "id": "PLB-SUR-02",
+     "libelle": "Surpresseur incendie",
+     "confiance": 50
+    }
+   ],
+   "choix": {
+    "id": "CFO-RXX-01",
+    "type": "auto",
+    "par": "",
+    "le": "2026-12-03T15:13:23"
+   }
+  },
+  {
+   "quantite": 1,
+   "quantite_illisible": null,
+   "ligne": 46,
+   "nom": "APSAD R1",
+   "normalise": "apsad r1",
+   "decision": "Nouveau",
+   "motif": "ex aequo avec CFO-ECL-03 ; nom surtout composé de mots inconnus de la base",
+   "score_texte": 29,
+   "exclusion_proposee": false,
+   "candidats": [
+    {
+     "id": "CVC-RID-01",
+     "libelle": "Rideau d'air chaud",
+     "confiance": 29
+    },
+    {
+     "id": "CFO-ECL-03",
+     "libelle": "Eclairage (Standard)",
+     "confiance": 27
+    },
+    {
+     "id": "BIO-PIS-24",
+     "libelle": "Piscine - Robot",
+     "confiance": 27
+    }
+   ],
+   "choix": null
+  }
+ ],
+ "apprentissage": null,
+ "modifie_le": "2026-12-09T14:37:35",
+ "k": {
+  "pilotage": 30.0,
+  "maitrise_site": 20.0,
+  "methode": 30.0
+ }
+}

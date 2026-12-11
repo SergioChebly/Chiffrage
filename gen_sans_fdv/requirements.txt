@@ -1,0 +1,12 @@
+pandas
+openpyxl
+xlrd
+pyxlsb
+odfpy
+pdfplumber
+rapidocr
+onnxruntime
+rapidfuzz
+scikit-learn
+streamlit>=1.36
+streamlit-shortcuts

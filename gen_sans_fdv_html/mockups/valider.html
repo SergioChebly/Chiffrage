@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valider · Matching équipements (maquette)</title>
+<script>
+  // Thème appliqué avant le premier affichage : pas de flash.
+  // Ordre : ?theme=… (aperçu, non mémorisé) > choix mémorisé > système.
+  (function () {
+    var forced = new URLSearchParams(location.search).get("theme");
+    var saved = localStorage.getItem("theme");
+    var t = forced || saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+  })();
+</script>
+<style>
+/* Maquette statique : écran Valider. Données fictives. */
+:root {
+  color-scheme: light;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --subtle: #F1F3F6;
+  --text: #1A1F2B;
+  --muted: #5B6375;
+  --border: #E3E6EC;
+  --border-strong: #C9CED8;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  --accent: #2563EB;
+  --on-accent: #FFFFFF;
+  --accent-soft: #F0F5FF;
+  --ok: #2F7A4D;
+  --warn: #9A6212;
+  --bad: #B0443E;
+  --track: #E9ECF1;
+  --bar: #6B7385;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12151C;
+  --surface: #1A1F2B;
+  --subtle: #202634;
+  --text: #E4E7EE;
+  --muted: #9AA3B5;
+  --border: #2A3140;
+  --border-strong: #3A4356;
+  --shadow: none;
+  --accent: #3B82F6;
+  --on-accent: #0B1220;
+  --accent-soft: rgba(59, 130, 246, .12);
+  --ok: #7CC497;
+  --warn: #D9AE62;
+  --bad: #E39089;
+  --track: #2A3140;
+  --bar: #8C95A8;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 17px; background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); line-height: 1.6;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+.icon { width: 1em; height: 1em; flex: none; vertical-align: -.125em; }
+
+/* ------------------------------------------------ statuts : couleur + icône + texte */
+.status { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; }
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); }
+
+/* ------------------------------------------------ barre du haut */
+.topbar {
+  display: flex; align-items: center; gap: 2rem; padding: .9rem 2rem;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 600; white-space: nowrap; }
+.stepper { list-style: none; margin: 0 auto; padding: 0; flex: 1; max-width: 640px; display: flex; align-items: center; }
+.stepper li { display: flex; align-items: center; gap: .55rem; white-space: nowrap; color: var(--muted); font-size: .94rem; }
+.stepper li:not(:last-child) { flex: 1; }
+.stepper li:not(:last-child)::after { content: ""; flex: 1; height: 1px; margin: 0 .8rem; background: var(--border); }
+.dot {
+  width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: .8rem; font-weight: 600; border: 1px solid var(--border-strong); color: var(--muted);
+}
+.stepper .done { color: var(--text); }
+.stepper .done .dot { color: var(--text); }
+.stepper .current { color: var(--accent); font-weight: 600; }
+.stepper .current .dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.theme-toggle { width: 38px; min-height: 38px; padding: 0; border-color: transparent; background: transparent; color: var(--muted); }
+.theme-toggle:hover { border-color: var(--border); color: var(--text); }
+.theme-toggle .icon { width: 18px; height: 18px; }
+.theme-toggle .sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .moon { display: none; }
+
+/* ------------------------------------------------ mise en page */
+main { max-width: 880px; margin: 0 auto; padding: 2.4rem 2rem 3.5rem; }
+.page-title { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.page-sub { margin: .15rem 0 0; color: var(--muted); }
+
+/* ------------------------------------------------ compteurs */
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; margin-top: 1.8rem; }
+.tile { padding: .85rem 1rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.tile .n { font-size: 1.6rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tile .l { display: flex; align-items: flex-start; gap: .35rem; font-size: .86rem; color: var(--muted); margin-top: .3rem; line-height: 1.3; }
+.tile .l .icon { margin-top: .12em; }
+
+/* ------------------------------------------------ progression */
+.progress-row {
+  display: flex; justify-content: space-between; align-items: baseline; margin: 1.6rem 0 .45rem;
+  color: var(--muted); font-size: .94rem; font-variant-numeric: tabular-nums;
+}
+.progress-row strong { color: var(--text); font-weight: 600; }
+.track { height: 4px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; background: var(--bar); border-radius: inherit; }
+
+/* ------------------------------------------------ bandeau « lignes sûres » */
+.strip {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.6rem; padding: .7rem .7rem .7rem 1.1rem;
+  border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+}
+.strip p { margin: 0; flex: 1; min-width: 240px; display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+
+/* ------------------------------------------------ boutons */
+button {
+  font: inherit; color: var(--text); cursor: pointer; min-height: 44px; padding: .5rem 1rem;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+button:hover { border-color: var(--border-strong); background: var(--subtle); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.05); }
+
+kbd {
+  font: inherit; font-size: .78rem; line-height: 1; min-width: 22px; height: 22px; padding: 0 .35rem;
+  display: inline-grid; place-items: center; border-radius: 6px; border: 1px solid var(--border);
+  color: var(--muted); background: transparent;
+}
+
+/* ------------------------------------------------ carte de la ligne en cours */
+.focus {
+  margin-top: 1.2rem; padding: 2rem 2rem 1.5rem; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.focus.fade { animation: fade 160ms ease-out; }
+.focus-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: .94rem; }
+.client-name { font-size: 1.75rem; font-weight: 600; line-height: 1.3; margin: 1rem 0 .3rem; letter-spacing: -.01em; text-align: center; }
+.focus-meta { color: var(--muted); margin: 0 auto; text-align: center; max-width: 36rem; }
+.focus-meta b { color: var(--text); font-weight: 600; }
+
+.section-label { font-size: .86rem; font-weight: 600; color: var(--muted); margin: 1.8rem 0 .55rem; }
+
+/* ------------------------------------------------ les 3 propositions */
+.suggestions { display: grid; gap: .5rem; }
+.row {
+  display: grid; grid-template-columns: 28px 1fr 132px; align-items: center; gap: 1rem;
+  width: 100%; min-height: 72px; padding: .75rem 1.1rem; text-align: left; justify-content: stretch;
+  border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
+}
+.row[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.row[aria-pressed="true"] kbd { border-color: var(--accent); color: var(--accent); }
+.row .name { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+.row .check { display: none; color: var(--accent); }
+.row .check .icon { width: 18px; height: 18px; }
+.row[aria-pressed="true"] .check { display: inline-flex; }
+.row .meta { display: block; color: var(--muted); font-size: .9rem; margin-top: .1rem; }
+.row .meta span + span::before { content: "·"; margin: 0 .45rem; opacity: .6; }
+
+.conf { display: grid; gap: .35rem; }
+.conf-top { display: flex; justify-content: space-between; align-items: baseline; font-size: .82rem; color: var(--muted); }
+.conf-top b { font-size: 1rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.bar { height: 3px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--bar); border-radius: inherit; }
+.row[aria-pressed="true"] .bar span { background: var(--accent); }
+
+/* ------------------------------------------------ autres décisions */
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.actions button { flex: 1 1 auto; white-space: nowrap; font-size: .94rem; background: transparent; }
+.actions button:hover { background: var(--subtle); }
+.act[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.nav {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.6rem;
+  padding-top: 1.1rem; border-top: 1px solid var(--border); font-size: .94rem;
+}
+.nav button { background: transparent; border-color: transparent; color: var(--muted); }
+.nav button:hover { color: var(--text); background: var(--subtle); }
+.saved { color: var(--muted); display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; }
+
+.keys { margin: 1.4rem 0 0; color: var(--muted); font-size: .86rem; text-align: center; }
+.keys kbd { margin: 0 .1rem; }
+
+@keyframes fade { from { opacity: .35; } to { opacity: 1; } }
+
+/* ------------------------------------------------ écrans plus étroits */
+@media (max-width: 1000px) {
+  .topbar { flex-wrap: wrap; padding: .8rem 1rem; gap: .6rem 1rem; }
+  .stepper { order: 3; flex-basis: 100%; max-width: none; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  main { padding: 1.6rem 1rem 2.5rem; }
+}
+@media (max-width: 640px) {
+  .focus { padding: 1.4rem 1.1rem 1.1rem; }
+  .row { grid-template-columns: 28px 1fr; }
+  .conf { grid-column: 2; }
+  .actions { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Icônes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></g></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></g></symbol>
+    <symbol id="i-unknown" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01"/></g></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="brand">Matching équipements</div>
+  <ol class="stepper" aria-label="Étapes">
+    <li class="done"><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><span>Importer</span></li>
+    <li class="current" aria-current="step"><span class="dot">2</span><span>Valider</span></li>
+    <li><span class="dot">3</span><span>Nouveaux</span></li>
+    <li><span class="dot">4</span><span>Résultats</span></li>
+  </ol>
+  <button class="theme-toggle" id="theme" type="button" aria-label="Passer en mode sombre" title="Passer en mode sombre">
+    <svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<main>
+  <h1 class="page-title">Valider les correspondances</h1>
+  <p class="page-sub">Résidence Les Pins</p>
+
+  <section class="stats" aria-label="Compteurs">
+    <div class="tile"><div class="n">118</div><div class="l"><svg class="icon ok" aria-hidden="true"><use href="#i-ok"/></svg>Lignes sûres</div></div>
+    <div class="tile"><div class="n">46</div><div class="l"><svg class="icon warn" aria-hidden="true"><use href="#i-warn"/></svg>À vérifier</div></div>
+    <div class="tile"><div class="n">9</div><div class="l"><svg class="icon bad" aria-hidden="true"><use href="#i-unknown"/></svg>Inconnues de la base</div></div>
+    <div class="tile"><div class="n">64</div><div class="l">Validées</div></div>
+    <div class="tile"><div class="n">3</div><div class="l">Sous-traitées</div></div>
+    <div class="tile"><div class="n">2</div><div class="l">Non prises en compte</div></div>
+  </section>
+
+  <div class="progress-row">
+    <span><strong>73</strong> lignes traitées sur 180</span>
+    <span>41 %</span>
+  </div>
+  <div class="track" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="180" aria-valuenow="73">
+    <div class="fill" style="width:41%"></div>
+  </div>
+
+  <div class="strip">
+    <p><span class="status ok"><svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg>118 lignes sûres</span> attendent votre accord.</p>
+    <button class="btn-primary" type="button">Accepter les 118 lignes sûres</button>
+  </div>
+
+  <article class="focus" id="card" aria-labelledby="line-title">
+    <div class="focus-top">
+      <span class="muted">Ligne <strong style="color:var(--text)">42</strong> du fichier</span>
+      <span class="status warn"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg>À vérifier</span>
+      <span class="muted num">12 sur 46 · 34 restantes</span>
+    </div>
+
+    <p class="client-name" id="line-title">Pompe de relevage eaux usées 1,5 kW</p>
+    <p class="focus-meta">Quantité : <b>2</b> · Ce nom ressemble à plusieurs équipements de la base.</p>
+
+    <h2 class="section-label">Propositions</h2>
+    <div class="suggestions">
+      <button class="row" type="button" data-key="1" aria-pressed="true">
+        <kbd>1</kbd>
+        <span>
+          <span class="name">Pompe de relevage eaux usées 1,5 kW<span class="check" aria-label="choisi"><svg class="icon"><use href="#i-check"/></svg></span></span>
+          <span class="meta"><span>EQ-0412</span><span>Lot plomberie</span><span>3,5 h/an</span></span>
+        </span>
+        <span class="conf" aria-label="Confiance 86 sur 100">
+          <span class="conf-top"><span>Confiance</span><b>86</b></span>
+          <span class="bar"><span style="width:86%"></span></span>
+        </span>
+      </button>
+
+      <button class="row" type="button" data-key="2" aria-pressed="false">
+        <kbd>2</kbd>
+        <span>
+          <span class="name">Pompe de relevage eaux usées 2 kW<span class="check" aria-label="choisi"><svg class="icon"><use href="#i-check"/></svg></span></span>
+          <span class="meta"><span>EQ-0415</span><span>Lot plomberie</span><span>4,0 h/an</span></span>
+        </span>
+        <span class="conf" aria-label="Confiance 79 sur 100">
+          <span class="conf-top"><span>Confiance</span><b>79</b></span>
+          <span class="bar"><span style="width:79%"></span></span>
+        </span>
+      </button>
+
+      <button class="row" type="button" data-key="3" aria-pressed="false">
+        <kbd>3</kbd>
+        <span>
+          <span class="name">Pompe de relevage eaux claires<span class="check" aria-label="choisi"><svg class="icon"><use href="#i-check"/></svg></span></span>
+          <span class="meta"><span>EQ-0391</span><span>Lot plomberie</span><span>2,5 h/an</span></span>
+        </span>
+        <span class="conf" aria-label="Confiance 64 sur 100">
+          <span class="conf-top"><span>Confiance</span><b>64</b></span>
+          <span class="bar"><span style="width:64%"></span></span>
+        </span>
+      </button>
+    </div>
+
+    <div class="actions">
+      <button type="button"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Autre</button>
+      <button class="act" type="button" data-key="4" aria-pressed="false"><kbd>4</kbd>Sous-traitance</button>
+      <button class="act" type="button" data-key="5" aria-pressed="false"><kbd>5</kbd>Non pris en compte</button>
+      <button class="act" type="button" data-key="n" aria-pressed="false"><kbd>N</kbd>Nouveau</button>
+    </div>
+
+    <div class="nav">
+      <button type="button" data-nav><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Précédent</button>
+      <span class="saved"><svg class="icon ok" aria-hidden="true"><use href="#i-check"/></svg>Enregistré automatiquement</span>
+      <button type="button" data-nav>Suivant<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+    </div>
+  </article>
+
+  <p class="keys">Raccourcis : <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choisir · <kbd>4</kbd> sous-traitance · <kbd>5</kbd> non pris en compte · <kbd>N</kbd> nouveau</p>
+</main>
+
+<script>
+const root = document.documentElement;
+const themeBtn = document.getElementById("theme");
+
+// Thème : suit le système, sauf si l'utilisateur a choisi avec le bouton
+function applyTheme(t) {
+  root.dataset.theme = t;
+  const label = t === "dark" ? "Passer en mode clair" : "Passer en mode sombre";
+  themeBtn.setAttribute("aria-label", label);
+  themeBtn.title = label;
+}
+applyTheme(root.dataset.theme);
+themeBtn.addEventListener("click", () => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("theme", next);
+  applyTheme(next);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+  if (!localStorage.getItem("theme")) applyTheme(e.matches ? "dark" : "light");
+});
+
+// Une seule décision à la fois (démonstration, rien n'est enregistré)
+const card = document.getElementById("card");
+const choices = [...document.querySelectorAll(".row, .act")];
+choices.forEach(b => b.addEventListener("click", () => {
+  choices.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+}));
+
+// Précédent / Suivant : léger fondu de la carte
+document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
+  card.classList.remove("fade"); void card.offsetWidth; card.classList.add("fade");
+}));
+
+// Raccourcis 1 à 5 et N (rangée AZERTY & é " ' ( et pavé numérique compris)
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  const digit = /^(Digit|Numpad)([1-5])$/.exec(e.code || "");
+  const key = digit ? digit[2] : e.key.toLowerCase();
+  const target = choices.find(b => b.dataset.key === key);
+  if (target) { e.preventDefault(); target.click(); target.focus(); }
+});
+</script>
+</body>
+</html>

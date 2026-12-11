@@ -1,0 +1,13 @@
+pandas
+openpyxl
+xlrd
+pyxlsb
+odfpy
+pdfplumber
+rapidocr
+onnxruntime
+rapidfuzz
+scikit-learn
+fastapi
+uvicorn
+python-multipart
