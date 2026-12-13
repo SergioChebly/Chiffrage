@@ -245,8 +245,8 @@ document.addEventListener("keydown", e => {
   if (!d) return;
   data = d;
   sid = d.session.id;
-  // Les coefficients K sont hors de #page : une décision ne les réinitialise pas. Rien ne se recalcule ici
-  // (la page ne montre pas encore de chiffres qui dépendent de K) : on enregistre seulement.
-  mountKBlock($("#k-block"), sid, d.session.k, null);
+  // Les coefficients sont hors de #page : une décision ne les réinitialise pas. Rien ne se recalcule ici
+  // (la page ne montre pas de chiffres qui en dépendent) : on enregistre seulement.
+  mountKBlock($("#k-block"), sid, d.k_champs, null);
   render();
 })();

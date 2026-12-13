@@ -57,8 +57,8 @@ class TestHeures(unittest.TestCase):
 
     def test_export(self):
         """Colonnes par niveau et avertissements dans le fichier Excel (dossiers temporaires)."""
-        k = {"valeurs": {"K_pilotage": 0.1, "K_si": 0.0, "K_methode": 0.0},
-             "alertes": ["Coefficient K_si non renseigné dans Parametres : heures = 0"]}
+        k = {"valeurs": {"coeff_correctif": 0.1, "coeff_conduite": 0.0, "coeff_encadrement": 0.0, "coeff_GMAO": 0.0},
+             "alertes": ["Coefficient coeff_conduite non renseigné dans Parametres : heures = 0"]}
         session = {"lignes": [{"ligne": 2, "nom": "Osmoseur", "decision": S.AUTO,
                                "choix": {"id": "PLB-OSM-01", "type": S.CHOIX_AUTO}}]}
         with tempfile.TemporaryDirectory() as tmp, \
@@ -73,17 +73,18 @@ class TestHeures(unittest.TestCase):
         self.assertAlmostEqual(row["Total h/an N1"], 5.72)
         self.assertAlmostEqual(row["Temps unitaire N4 (h)"], 0)
         self.assertAlmostEqual(row["Heures/an total"], 9.88)
-        self.assertAlmostEqual(row["h/an pilotage/encadrement"], 0.99)
+        self.assertAlmostEqual(row["h/an correctif"], 0.99)
         self.assertEqual(alerts[1:1 + len(k["alertes"])], k["alertes"])
 
     def test_alertes_coefficients(self):
         """Vide ou illisible : un message chacun ; un 0 saisi volontairement : aucun."""
-        params = pd.DataFrame({"Nom": ["K_pilotage", "K_si", "K_methode"], "Valeur": [0, None, "abc"]})
+        params = pd.DataFrame({"Nom": ["coeff_correctif", "coeff_conduite", "coeff_encadrement", "coeff_GMAO"],
+                               "Valeur": [0, None, "abc", 0.05]})
         with mock.patch.object(S, "_read_sheet", return_value=params), mock.patch.dict(S._cache, clear=True):
             k = S.k_parameters(add_missing=False)
         self.assertEqual(k["alertes"], [
-            "Coefficient K_si non renseigné dans Parametres : heures = 0",
-            "Coefficient K_methode illisible (« abc ») dans Parametres : heures = 0"])
+            "Coefficient coeff_conduite non renseigné dans Parametres : heures = 0",
+            "Coefficient coeff_encadrement illisible (« abc ») dans Parametres : heures = 0"])
 
 
 if __name__ == "__main__":

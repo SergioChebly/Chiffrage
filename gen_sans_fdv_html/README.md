@@ -38,20 +38,23 @@ Le dossier `gen_sans_fdv` doit rester à côté de `gen_sans_fdv_html` (même do
 
 Votre nom et la liste en cours se choisissent dans la barre du haut ; ils sont gardés par le navigateur.
 
-## Coefficients K (en %)
+## Coefficients (en %)
 
-Les pages **Valider** et **Résultats** affichent les mêmes trois champs, saisis par l'équipe commerciale :
+Les pages **Valider** et **Résultats** affichent les mêmes quatre champs. Ils s'appliquent à chaque ligne ;
+P = heures/an préventif de la ligne (colonne « Heures/an total ») :
 
-| Champ | Heures/an calculées |
-|---|---|
-| Pilotage / encadrement (%) | h/an pilotage/encadrement |
-| Maîtrise de site (%) | h/an maîtrise de SI |
-| Méthode (%) | h/an méthode |
+| Champ | Colonne | Calcul | Défaut |
+|---|---|---|---|
+| Préventif/correctif (%) | h/an correctif | P × % | 10 |
+| Conduite (%) | h/an conduite | P × % | 5 |
+| Encadrement (%) | h/an encadrement | (P + correctif + conduite) × % | 8 |
+| GMAO (%) | h/an GMAO | (P + correctif + conduite) × % | 5 |
 
-- Un pourcentage s'écrit comme un nombre : **50** signifie 50 %. La virgule est acceptée (`12,5`).
-- Chaque colonne vaut **heures/an total × K / 100**.
+- Les valeurs par défaut (anciennes estimations, à confirmer) sont dans `K_DEFAUTS` (`backend/main.py`) ;
+  elles valent tant que la liste n'a pas sa propre valeur.
+- Un pourcentage s'écrit comme un nombre : **10** signifie 10 %. La virgule est acceptée (`12,5`).
 - Les valeurs sont **enregistrées automatiquement** dans la liste en cours (dans le fichier de session, **pas dans la base**). Les deux pages restent identiques.
-- Vide = pas encore renseigné : les heures correspondantes valent 0 et un avertissement s'affiche.
+- Champ vidé : les heures correspondantes valent 0 et un avertissement s'affiche.
 - Refusés, avec un message explicite : texte non numérique, 0 ou négatif. Dans ce cas rien n'est enregistré, tant que la valeur n'est pas corrigée.
 - Un changement se répercute aussitôt sur le tableau de la page Résultats.
 
@@ -63,9 +66,9 @@ Les pages **Valider** et **Résultats** affichent les mêmes trois champs, saisi
 - La documentation de l'API (pour un développeur) est sur http://127.0.0.1:8000/docs.
 - **Export Excel** (`backend/export_excel.py`, pas `services.export_results`) : les coefficients K sont ceux
   saisis ici (session), jamais la feuille Parametres de la base. La feuille « Paramètres » du fichier contient les
-  3 pourcentages (cellules bleues) ; les colonnes K sont des formules (= Heures/an total × pourcentage / 100) et
-  une ligne « Total » fait les sommes : changer un pourcentage ou des heures dans Excel recalcule tout.
+  4 pourcentages utilisés (cellules bleues) et leur base de calcul ; les 4 colonnes sont des formules (voir le
+  tableau ci-dessus) et une ligne « Total » fait les sommes : changer un pourcentage ou des heures dans Excel recalcule tout.
   Après une mise à jour du code, redémarrez le serveur (sinon l'ancien export reste actif).
   Tests : `py -m unittest test_export -v`.
-- Les noms internes restent `K_pilotage`, `K_si`, `K_methode` (services.py) : le renommage de `K_si` en
-  `K_maitrise_site` se fera avec la modification de services.py.
+- Noms internes (services.py) : `coeff_correctif`, `coeff_conduite`, `coeff_encadrement`, `coeff_GMAO`
+  (`K_PARAMETRES`, calcul dans `k_hours`).

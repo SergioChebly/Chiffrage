@@ -44,16 +44,20 @@ CHOIX_EXCLU = "exclu"            # ligne non prise en compte dans le chiffrage :
 THERMOGRAPHIE = "Thermographie"  # valeur de « Type service » dans Gammes, affichée « THRM »
 NIVEAUX = range(5)               # niveaux de maintenance N0 à N4
 
-# Coefficients lus dans la feuille Parametres de la base (jamais écrits en dur ici) :
-# (nom dans Parametres, colonne des résultats, description ajoutée si le paramètre manque)
+# Coefficients appliqués à chaque ligne (P = heures/an préventif de la ligne, colonne « Heures/an total ») :
+# (nom du coefficient, colonne des résultats, description ajoutée si le paramètre manque dans Parametres)
 K_PARAMETRES = [
-    ("K_pilotage", "h/an pilotage/encadrement",
-     "Heures de pilotage/encadrement par heure de maintenance (× heures/an total de l'équipement)"),
-    ("K_si", "h/an maîtrise de SI",
-     "Heures de maîtrise des systèmes d'information par heure de maintenance (× heures/an total)"),
-    ("K_methode", "h/an méthode",
-     "Heures de méthode par heure de maintenance (× heures/an total de l'équipement)"),
+    ("coeff_correctif", "h/an correctif",
+     "Heures de correctif par heure de préventif (× heures/an préventif P)"),
+    ("coeff_conduite", "h/an conduite",
+     "Heures de conduite par heure de préventif (× heures/an préventif P)"),
+    ("coeff_encadrement", "h/an encadrement",
+     "Heures d'encadrement (× (préventif + correctif + conduite))"),
+    ("coeff_GMAO", "h/an GMAO",
+     "Heures de GMAO (× (préventif + correctif + conduite))"),
 ]
+# Coefficients appliqués au préventif seul ; les autres le sont à préventif + correctif + conduite.
+K_SUR_PREVENTIF = ("coeff_correctif", "coeff_conduite")
 
 
 class ValidationError(Exception):
@@ -183,7 +187,7 @@ def _levels_text(ops: pd.DataFrame) -> str:
 
 
 def k_parameters(add_missing=False) -> dict:
-    """Coefficients K_pilotage, K_si, K_methode de la feuille Parametres (vide = 0).
+    """Coefficients de K_PARAMETRES lus dans la feuille Parametres (vide = 0).
 
     N'écrit plus rien dans la base : les coefficients saisis dans l'application (session) priment.
     add_missing=True garde l'ancien comportement (ajout des lignes manquantes dans Parametres).
@@ -756,6 +760,19 @@ K_COLUMNS = [col for _, col, _ in K_PARAMETRES]
 COL_SANS_NIVEAU = "Total h/an sans niveau"
 
 
+def k_hours(preventif, k) -> dict:
+    """Heures/an des 4 coefficients pour une ligne (non arrondies), {colonne: heures}.
+
+    preventif : heures/an préventif P de la ligne ; k : {nom du coefficient: fraction (10 % -> 0,1)}.
+    Correctif et conduite d'abord (× P), puis encadrement et GMAO sur la somme P + correctif + conduite.
+    """
+    correctif = preventif * k["coeff_correctif"]
+    conduite = preventif * k["coeff_conduite"]
+    somme = preventif + correctif + conduite
+    return {"h/an correctif": correctif, "h/an conduite": conduite,
+            "h/an encadrement": somme * k["coeff_encadrement"], "h/an GMAO": somme * k["coeff_GMAO"]}
+
+
 def col_unitaire(n) -> str:
     return f"Temps unitaire N{n} (h)"
 
@@ -813,7 +830,7 @@ def results_table(session, k=None) -> pd.DataFrame:
 
     Les heures par an sont multipliées par la quantité (colonne « Qté ») ; les temps unitaires non.
     Lignes sous-traitées et non prises en compte : toutes les heures à 0.
-    Colonnes K : heures/an total × coefficient de la feuille Parametres.
+    Colonnes des coefficients : voir k_hours (P = heures/an total de la ligne).
     """
     k = (k or k_parameters())["valeurs"]
     rows = []
@@ -842,7 +859,7 @@ def results_table(session, k=None) -> pd.DataFrame:
             COL_HEURES_TOTAL: round(total, 2) if h else None,
             **{f"Heures/an {x}": round(h[x], 2) if h else None for x in INTERVENANTS},
             **_level_cells(h),
-            **{col: round(total * k[name], 2) if h else None for name, col, _ in K_PARAMETRES},
+            **({col: round(v, 2) for col, v in k_hours(total, k).items()} if h else dict.fromkeys(K_COLUMNS)),
             "Sous-traité": "Oui" if kind == CHOIX_SOUS_TRAITE else "Non",
             "Décision": _DECISIONS[kind],
         })
@@ -850,7 +867,7 @@ def results_table(session, k=None) -> pd.DataFrame:
 
 
 def results_totals(table: pd.DataFrame) -> dict:
-    """Totaux de la liste : {colonne: somme} pour les heures de maintenance et les 3 colonnes K."""
+    """Totaux de la liste : {colonne: somme} pour les heures de maintenance et les colonnes des coefficients."""
     return {col: float(table[col].fillna(0).sum()) if col in table else 0.0
             for col in [COL_HEURES_TOTAL] + K_COLUMNS}
 

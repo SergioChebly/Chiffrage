@@ -1,15 +1,20 @@
 """Export Excel des résultats pour la version HTML, avec formules.
 
-Remplace services.export_results pour cette version : les coefficients K viennent de la session
+Remplace services.export_results pour cette version : les coefficients viennent de la session
 (ceux saisis sur les pages Valider et Résultats), jamais de la feuille Parametres de la base.
 
 Fichier produit (exports/<session>_resultats.xlsx) :
-- feuille « Résultats » : même tableau que services.results_table ; les 3 colonnes K sont des formules
-  = Heures/an total de la ligne × pourcentage de la feuille Paramètres / 100, et une ligne « Total »
-  fait la somme (SUM) des heures/an et des 3 colonnes K ;
-- feuille « Paramètres » : les 3 pourcentages saisis (cellules bleues, modifiables dans Excel) ;
+- feuille « Résultats » : même tableau que services.results_table ; les 4 colonnes des coefficients
+  sont des formules (P = Heures/an total de la ligne, % = feuille Paramètres) :
+    h/an correctif   = P × %correctif / 100
+    h/an conduite    = P × %conduite / 100
+    h/an encadrement = (P + correctif + conduite) × %encadrement / 100
+    h/an GMAO        = (P + correctif + conduite) × %GMAO / 100
+  et une ligne « Total » fait la somme (SUM) des heures/an et de ces 4 colonnes ;
+- feuille « Paramètres » : les 4 pourcentages utilisés (cellules bleues, modifiables dans Excel)
+  et leur base de calcul ;
 - feuille « Avertissements » s'il y en a.
-Changer un pourcentage ou une valeur « Heures/an total » dans Excel recalcule les colonnes K et les totaux.
+Changer un pourcentage ou une valeur « Heures/an total » dans Excel recalcule les colonnes et les totaux.
 """
 from pathlib import Path
 
@@ -19,7 +24,7 @@ from openpyxl.utils import get_column_letter
 
 SHEET_RESULTS = "Résultats"
 SHEET_PARAMS = "Paramètres"
-FIRST_PARAM_ROW = 2  # B2, B3, B4 : un pourcentage par coefficient, dans l'ordre de k_fields
+FIRST_PARAM_ROW = 2  # B2 à B5 : un pourcentage par coefficient, dans l'ordre de k_fields
 
 INPUT_FONT = Font(color="0000FF", bold=True)      # convention « cellule à saisir » : texte bleu
 INPUT_FILL = PatternFill("solid", fgColor="DDEBF7")
@@ -33,16 +38,17 @@ WIDTHS = {"Nom équipement du client": 40, "Équipement (base)": 45, "Niveaux de
           "ID": 16, "Décision": 24, "Sous-traité": 11, "Qté": 8}
 
 
-def export_results(S, session, k_fields, percentages, alerts) -> Path:
+def export_results(S, session, k_fields, percentages, alerts, k_base) -> Path:
     """Écrit exports/<session>_resultats.xlsx et renvoie son chemin.
 
     S           : le module services (gen_sans_fdv/services.py).
-    k_fields    : [(clé session, libellé affiché, nom K dans services)], dans l'ordre des colonnes K.
-    percentages : {clé session: pourcentage saisi ou None}.
+    k_fields    : [(clé session, libellé affiché, nom dans services)], dans l'ordre de services.K_PARAMETRES.
+    percentages : {clé session: pourcentage utilisé ou None}.
     alerts      : messages de la feuille Avertissements.
+    k_base      : nom du coefficient -> base de calcul affichée dans la feuille Paramètres.
     """
     # Valeurs calculées avec les mêmes coefficients que la page (servent seulement de contrôle :
-    # les colonnes K sont réécrites en formules juste après).
+    # les colonnes des coefficients sont réécrites en formules juste après).
     k = {"valeurs": {name: (percentages.get(key) or 0) / 100 for key, _, name in k_fields}}
     df = S.results_table(session, k)
     k_columns = {name: col for name, col, _ in S.K_PARAMETRES}
@@ -51,11 +57,12 @@ def export_results(S, session, k_fields, percentages, alerts) -> Path:
     path = S.EXPORTS_DIR / f"{session['id']}_resultats.xlsx"
     with pd.ExcelWriter(path, engine="openpyxl") as w:
         df.to_excel(w, index=False, sheet_name=SHEET_RESULTS)
-        _write_parameters(w.book.create_sheet(SHEET_PARAMS), k_fields, percentages)
+        _write_parameters(w.book.create_sheet(SHEET_PARAMS), k_fields, percentages, k_base)
         ws = w.sheets[SHEET_RESULTS]
         _style_results(ws, df, S.DECISION_NON_PRIS)
         if len(df):
-            _write_formulas(ws, df, S.COL_HEURES_TOTAL, [k_columns[name] for _, _, name in k_fields])
+            _write_formulas(ws, df, S.COL_HEURES_TOTAL,
+                            [(k_columns[name], name in S.K_SUR_PREVENTIF) for _, _, name in k_fields])
         if alerts:
             pd.DataFrame({"Avertissements": alerts}).to_excel(w, index=False, sheet_name="Avertissements")
             wa = w.sheets["Avertissements"]
@@ -65,25 +72,28 @@ def export_results(S, session, k_fields, percentages, alerts) -> Path:
     return path
 
 
-def _write_parameters(wp, k_fields, percentages):
-    """Feuille Paramètres : libellé en A, pourcentage saisi en B (bleu), remarque en C."""
-    for col, title in zip("ABC", ["Coefficient K", "Pourcentage (%)", "Remarque"]):
+PARAM_HEADERS = ["Coefficient", "Pourcentage (%)", "Appliqué à", "Remarque"]
+
+
+def _write_parameters(wp, k_fields, percentages, k_base):
+    """Feuille Paramètres : libellé en A, pourcentage utilisé en B (bleu), base de calcul en C, remarque en D."""
+    for col, title in zip("ABCD", PARAM_HEADERS):
         wp[f"{col}1"] = title
         wp[f"{col}1"].font = BOLD
-    for i, (key, label, _) in enumerate(k_fields):
+    for i, (key, label, name) in enumerate(k_fields):
         r = FIRST_PARAM_ROW + i
         pct = percentages.get(key)
-        wp.cell(row=r, column=1, value=label.replace(" / ", "/"))
+        wp.cell(row=r, column=1, value=label)
         cell = wp.cell(row=r, column=2, value=pct if pct else None)  # vide = compté 0 par Excel
         cell.font, cell.fill, cell.number_format = INPUT_FONT, INPUT_FILL, "0.##"
+        wp.cell(row=r, column=3, value=k_base(name))
         if not pct:
-            wp.cell(row=r, column=3, value="non renseigné : compté 0")
+            wp.cell(row=r, column=4, value="non renseigné : compté 0")
     note = FIRST_PARAM_ROW + len(k_fields) + 1
-    wp.cell(row=note, column=1, value="Modifiez les cellules bleues : les colonnes K et les totaux de la "
-                                      f"feuille {SHEET_RESULTS} se recalculent.").font = Font(italic=True)
-    wp.column_dimensions["A"].width = 32
-    wp.column_dimensions["B"].width = 18
-    wp.column_dimensions["C"].width = 28
+    wp.cell(row=note, column=1, value="Modifiez les cellules bleues : les colonnes des coefficients et les "
+                                      f"totaux de la feuille {SHEET_RESULTS} se recalculent.").font = Font(italic=True)
+    for col, width in zip("ABCD", (22, 18, 34, 28)):
+        wp.column_dimensions[col].width = width
 
 
 def _style_results(ws, df, non_pris):
@@ -108,21 +118,30 @@ def _style_results(ws, df, non_pris):
 
 
 def _write_formulas(ws, df, col_total, k_cols):
-    """Colonnes K en formules (références absolues vers Paramètres) et ligne Total en SUM()."""
-    letter = {col: get_column_letter(df.columns.get_loc(col) + 1) for col in [col_total] + k_cols}
+    """Colonnes des coefficients en formules (références absolues vers Paramètres) et ligne Total en SUM().
+
+    k_cols : [(colonne, appliqué au préventif seul ?)], dans l'ordre des lignes de Paramètres.
+    Les coefficients sur « préventif + correctif + conduite » reprennent les cellules correctif et
+    conduite de la même ligne (celles appliquées au préventif seul).
+    """
+    cols = [col for col, _ in k_cols]
+    letter = {col: get_column_letter(df.columns.get_loc(col) + 1) for col in [col_total] + cols}
     g = letter[col_total]
+    on_p = [letter[col] for col, sur_p in k_cols if sur_p]
     last = len(df) + 1
     for r in range(2, last + 1):
         ws[f"{g}{r}"].number_format = NUMBER_FORMAT
-        for i, col in enumerate(k_cols):
+        somme = "(" + "+".join([f"${g}{r}"] + [f"{c}{r}" for c in on_p]) + ")"
+        for i, (col, sur_p) in enumerate(k_cols):
             param = f"'{SHEET_PARAMS}'!$B${FIRST_PARAM_ROW + i}"
+            base = f"${g}{r}" if sur_p else somme
             cell = ws[f"{letter[col]}{r}"]
             # Ligne sans heures (équipement pas encore choisi) : cellule vide, comme sur la page
-            cell.value = f'=IF(${g}{r}="","",${g}{r}*{param}/100)'
+            cell.value = f'=IF(${g}{r}="","",{base}*{param}/100)'
             cell.number_format = NUMBER_FORMAT
     total = last + 1
     ws.cell(row=total, column=1, value="Total")
-    for col in [col_total] + k_cols:
+    for col in [col_total] + cols:
         cell = ws[f"{letter[col]}{total}"]
         cell.value = f"=SUM({letter[col]}2:{letter[col]}{last})"
         cell.number_format = NUMBER_FORMAT

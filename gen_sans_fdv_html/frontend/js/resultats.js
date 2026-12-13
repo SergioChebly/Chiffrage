@@ -123,8 +123,8 @@ function excelPreview(r) {
   const totalRow = cols.map((c, i) => i === 0 ? "Total" : sumCols.includes(c) ? Math.round(r.totals[c] * 100) / 100 : null);
   const sheets = [["Résultats", rows.length ? xlSheet(cols, rows, { decisionCol: cols.indexOf("Décision"), frozen: 2, totalRow })
                                               : xlSheet(cols, [], {})]];
-  sheets.push(["Paramètres", xlSheet(["Coefficient K", "Pourcentage (%)", "Remarque"],
-    (r.k_saisis || []).map(p => [p.libelle.replace(" / ", "/"), p.pourcentage,
+  sheets.push(["Paramètres", xlSheet(["Coefficient", "Pourcentage (%)", "Appliqué à", "Remarque"],
+    (r.k_champs || []).map(p => [p.libelle, p.pourcentage, p.base,
                                  p.pourcentage ? null : "non renseigné : compté 0"]),
     { inputCol: 1 })]);
   if (alerts.length) sheets.push(["Avertissements", xlSheet(["Avertissements"], alerts.map(a => [a]))]);
@@ -229,8 +229,8 @@ function renderLearning(r) {
   $("#learn-result").innerHTML = html;
 }
 
-// Recharge les résultats (après un changement de K) : seule la partie #page est redessinée,
-// le bloc K reste en place pour ne pas perdre la saisie en cours.
+// Recharge les résultats (après un changement de coefficient) : seule la partie #page est redessinée,
+// le bloc des coefficients reste en place pour ne pas perdre la saisie en cours.
 async function loadResults() {
   try { render(await api(`/sessions/${encodeURIComponent(sid)}/results`)); }
   catch (e) { showError(page, e); }
@@ -241,6 +241,6 @@ async function loadResults() {
   const d = await requireSession(page);
   if (!d) return;
   sid = d.session.id;
-  mountKBlock($("#k-block"), sid, d.session.k, loadResults);
+  mountKBlock($("#k-block"), sid, d.k_champs, loadResults);
   await loadResults();
 })();

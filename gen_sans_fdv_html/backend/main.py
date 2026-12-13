@@ -209,6 +209,7 @@ def session(session_id: str):
             "queue": S.review_queue(s),
             "quantity_alerts": S.quantity_alerts(s),
             "explications": {l["ligne"]: S.explain(l["motif"]) for l in s["lignes"]},
+            "k_champs": _k_champs(s),
             "quantites": {l["ligne"]: S.line_quantity(l) for l in s["lignes"]},
             "equipements": {i: S.equipment_info(i) for i in ids},
         })
@@ -384,21 +385,31 @@ def normalize_texts(body: Texts):
     return {"normalises": [normalize(t) for t in body.texts]}
 
 
-# =============================================================== coefficients K (saisis par l'équipe)
+# =============================================================== coefficients (saisis par l'équipe, en %)
 
-# Clé dans la session, libellé affiché, nom attendu par services.results_table.
-# « K_si » est le nom actuel dans services.py ; il deviendra K_maitrise_site quand services.py sera modifié.
+# Clé dans la session, libellé affiché, nom attendu par services.results_table (voir services.k_hours).
 K_CHAMPS = [
-    ("pilotage", "Pilotage / encadrement (%)", "K_pilotage"),
-    ("maitrise_site", "Maîtrise de site (%)", "K_si"),
-    ("methode", "Méthode (%)", "K_methode"),
+    ("correctif", "Préventif/correctif (%)", "coeff_correctif"),
+    ("conduite", "Conduite (%)", "coeff_conduite"),
+    ("encadrement", "Encadrement (%)", "coeff_encadrement"),
+    ("gmao", "GMAO (%)", "coeff_GMAO"),
 ]
+# Valeurs par défaut (anciennes estimations, à confirmer) : prises tant que la liste n'a pas sa propre valeur.
+K_DEFAUTS = {"correctif": 10.0, "conduite": 5.0, "encadrement": 8.0, "gmao": 5.0}
+# Base de calcul de chaque coefficient (affichée sur la page et dans la feuille Paramètres de l'export)
+BASE_PREVENTIF = "Préventif"
+BASE_SOMME = "Préventif + correctif + conduite"
+
+
+def k_base(nom) -> str:
+    return BASE_PREVENTIF if nom in S.K_SUR_PREVENTIF else BASE_SOMME
 
 
 class KValues(BaseModel):
-    pilotage: Optional[str] = ""
-    maitrise_site: Optional[str] = ""
-    methode: Optional[str] = ""
+    correctif: Optional[str] = ""
+    conduite: Optional[str] = ""
+    encadrement: Optional[str] = ""
+    gmao: Optional[str] = ""
 
 
 def _parse_pourcentage(raw, libelle):
@@ -417,9 +428,17 @@ def _parse_pourcentage(raw, libelle):
 
 
 def _k_de_session(s) -> dict:
-    """Pourcentages saisis, tels qu'ils sont dans la session (None = pas encore renseigné)."""
+    """Pourcentages de la liste : valeur enregistrée dans la session, sinon la valeur par défaut.
+    None = champ vidé par l'utilisateur (compté 0)."""
     saisi = s.get("k") or {}
-    return {key: saisi.get(key) for key, _, _ in K_CHAMPS}
+    return {key: saisi[key] if key in saisi else K_DEFAUTS[key] for key, _, _ in K_CHAMPS}
+
+
+def _k_champs(s) -> list:
+    """Les champs tels que les pages les affichent : une seule source pour Valider, Résultats et l'export."""
+    pct = _k_de_session(s)
+    return [{"cle": key, "libelle": libelle, "pourcentage": pct[key], "base": k_base(nom)}
+            for key, libelle, nom in K_CHAMPS]
 
 
 def _k_pour_resultats(s) -> dict:
@@ -436,11 +455,11 @@ def _k_pour_resultats(s) -> dict:
 
 @app.post("/api/sessions/{session_id}/k")
 def save_k(session_id: str, body: KValues):
-    """Enregistre les 3 pourcentages K dans la session (pas dans la base). Vide = pas encore renseigné.
+    """Enregistre les 4 pourcentages dans la session (pas dans la base). Vide = compté 0.
     Si une valeur est refusée, rien n'est enregistré : les messages disent quoi corriger."""
     with _lock:
         s = S.load_session(session_id)
-        saisis = {"pilotage": body.pilotage, "maitrise_site": body.maitrise_site, "methode": body.methode}
+        saisis = body.model_dump()
         valeurs, erreurs = {}, []
         for key, libelle, _ in K_CHAMPS:
             valeurs[key], erreur = _parse_pourcentage(saisis[key], libelle)
@@ -450,7 +469,7 @@ def save_k(session_id: str, body: KValues):
             raise S.ValidationError(erreurs)
         s["k"] = valeurs
         S._save_session(s)  # même écriture sûre que les décisions (services.py)
-        return jsonable({"k": valeurs, "alertes": _k_pour_resultats(s)["alertes"]})
+        return jsonable({"k": valeurs, "k_champs": _k_champs(s), "alertes": _k_pour_resultats(s)["alertes"]})
 
 
 # =============================================================== résultats et apprentissage
@@ -466,7 +485,7 @@ def results(session_id: str):
             "client": s["client"],
             "summary": S.summary(s),
             "k": k,
-            "k_saisis": [{"libelle": libelle, "pourcentage": _k_de_session(s)[key]} for key, libelle, _ in K_CHAMPS],
+            "k_champs": _k_champs(s),
             "quantity_alerts": S.quantity_alerts(s),
             "table": table(df),
             "totals": S.results_totals(df),
@@ -479,12 +498,12 @@ def results(session_id: str):
 @app.get("/api/sessions/{session_id}/export")
 def export(session_id: str):
     """Écrit exports/<session>_resultats.xlsx (export_excel.py) et l'envoie.
-    Coefficients K : ceux de la session uniquement (jamais la feuille Parametres de la base) ;
-    colonnes K et totaux écrits en formules Excel."""
+    Coefficients : ceux de la session uniquement (jamais la feuille Parametres de la base), enregistrés
+    dans la feuille Paramètres du fichier ; colonnes des coefficients et totaux écrits en formules Excel."""
     with _lock:
         s = S.load_session(session_id)
         alerts = _k_pour_resultats(s)["alertes"] + S.quantity_alerts(s)
-        path = export_excel.export_results(S, s, K_CHAMPS, _k_de_session(s), alerts)
+        path = export_excel.export_results(S, s, K_CHAMPS, _k_de_session(s), alerts, k_base)
     return FileResponse(path, filename=path.name,
                         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 

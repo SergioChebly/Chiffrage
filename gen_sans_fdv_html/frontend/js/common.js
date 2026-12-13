@@ -273,24 +273,25 @@ function createPicker(container, { source, placeholder = "Tapez quelques lettres
 
 const searchEquipment = q => api("/equipment" + qs({ q, limit: 30 }));
 
-// ------------------------------------------------------------------ coefficients K (en %)
-// Saisis par l'équipe commerciale, gardés dans la liste en cours (pas dans la base).
-// Même bloc sur Valider et Résultats. Enregistrement automatique ; vide = pas encore renseigné.
-const K_CHAMPS = [
-  ["pilotage", "Pilotage / encadrement (%)"],
-  ["maitrise_site", "Maîtrise de site (%)"],
-  ["methode", "Méthode (%)"],
-];
-
+// ------------------------------------------------------------------ coefficients (en %)
+// Correctif, conduite, encadrement, GMAO : saisis par l'équipe, gardés dans la liste en cours (pas dans la base).
+// Même bloc sur Valider et Résultats. Champs, valeurs et bases de calcul viennent du serveur (k_champs) :
+// ce sont les mêmes qui servent au calcul et à l'export. Enregistrement automatique ; vide = compté 0.
 function kAffiche(v) { return v === null || v === undefined ? "" : String(v).replace(".", ","); }
 
-// Monte le bloc dans container. onSaved(reponse) est appelé après chaque enregistrement réussi.
-function mountKBlock(container, sid, k, onSaved) {
-  container.innerHTML = `<section class="k-block" aria-label="Coefficients K">
-    <div class="k-grid">${K_CHAMPS.map(([key, label]) =>
-      `<label class="k-field"><span>${esc(label)}</span>` +
-      `<input type="text" inputmode="decimal" autocomplete="off" data-k="${key}" value="${esc(kAffiche(k && k[key]))}"></label>`
+// Monte le bloc dans container. champs = k_champs du serveur [{cle, libelle, pourcentage, base}].
+// onSaved(reponse) est appelé après chaque enregistrement réussi.
+function mountKBlock(container, sid, champs, onSaved) {
+  const bases = [...new Set(champs.map(c => c.base))];
+  const facteur = b => b.includes("+") ? `(${b.toLowerCase()})` : b.toLowerCase();
+  const legende = bases.map(b => champs.filter(c => c.base === b).map(c => c.libelle.replace(" (%)", "")).join(", ")
+    + ` : % × ${facteur(b)}`).join(" · ");
+  container.innerHTML = `<section class="k-block" aria-label="Coefficients">
+    <div class="k-grid">${champs.map(c =>
+      `<label class="k-field"><span>${esc(c.libelle)}</span>` +
+      `<input type="text" inputmode="decimal" autocomplete="off" data-k="${esc(c.cle)}" value="${esc(kAffiche(c.pourcentage))}"></label>`
     ).join("")}</div>
+    <p class="caption k-legend">${esc(legende)}</p>
     <div class="k-errors" id="k-errors"></div>
     <p class="caption" id="k-saved"></p>
   </section>`;

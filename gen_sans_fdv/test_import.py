@@ -146,20 +146,20 @@ class TestQuantites(unittest.TestCase):
         return {"colonne_quantite": "Qté", "lignes": [{**base, **ligne}]}
 
     def test_heures_multipliees(self):
-        k = {"valeurs": {"K_pilotage": 0.1, "K_si": 0.0, "K_methode": 0.0}}
+        k = {"valeurs": {"coeff_correctif": 0.1, "coeff_conduite": 0.0, "coeff_encadrement": 0.0, "coeff_GMAO": 0.0}}
         row = S.results_table(self.session(quantite=3), k).iloc[0]
         self.assertEqual(row["Qté"], 3)
         self.assertAlmostEqual(row["Heures/an total"], 29.64)
         self.assertAlmostEqual(row["Total h/an N1"], 17.16)
         self.assertAlmostEqual(row["Temps unitaire N1 (h)"], 0.11)
         self.assertAlmostEqual(row["Heures/an Sous-traitant"], 9.24)
-        self.assertAlmostEqual(row["h/an pilotage/encadrement"], 2.96)
+        self.assertAlmostEqual(row["h/an correctif"], 2.96)
         # la base n'est pas modifiée par la multiplication
         self.assertAlmostEqual(S.equipment_info("PLB-OSM-01")["heures"]["total"], 9.88)
 
     def test_quantite_vide_comptee_un(self):
         s = self.session(quantite=None, quantite_illisible="env. 4")
-        row = S.results_table(s, {"valeurs": dict.fromkeys(["K_pilotage", "K_si", "K_methode"], 0.0)}).iloc[0]
+        row = S.results_table(s, {"valeurs": dict.fromkeys(["coeff_correctif", "coeff_conduite", "coeff_encadrement", "coeff_GMAO"], 0.0)}).iloc[0]
         self.assertEqual(row["Qté"], 1)
         self.assertAlmostEqual(row["Heures/an total"], 9.88)
         self.assertEqual(S.quantity_alerts(s), ["Quantité illisible, comptée 1 : ligne 2 (« env. 4 »)"])
