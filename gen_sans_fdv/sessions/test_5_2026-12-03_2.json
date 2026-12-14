@@ -240,7 +240,12 @@
      "confiance": 52
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-ARM-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:34"
+   }
   },
   {
    "quantite": 1,
@@ -269,7 +274,12 @@
      "confiance": 46
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-VRV-02",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:35"
+   }
   },
   {
    "quantite": 2,
@@ -298,7 +308,12 @@
      "confiance": 41
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-CAI-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:38"
+   }
   },
   {
    "quantite": 2,
@@ -361,7 +376,12 @@
      "confiance": 53
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "SOT-STO-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:38"
+   }
   },
   {
    "quantite": 4,
@@ -390,7 +410,12 @@
      "confiance": 35
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "SOT-STO-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:38"
+   }
   },
   {
    "quantite": 12,
@@ -419,7 +444,12 @@
      "confiance": 37
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-RID-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:38"
+   }
   },
   {
    "quantite": 6,
@@ -448,7 +478,12 @@
      "confiance": 53
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "SOT-STO-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:38"
+   }
   },
   {
    "quantite": 4,
@@ -477,7 +512,12 @@
      "confiance": 35
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "SOT-STO-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:39"
+   }
   },
   {
    "quantite": 1,
@@ -506,7 +546,12 @@
      "confiance": 35
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "SOT-STO-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:39"
+   }
   },
   {
    "quantite": 1,
@@ -535,7 +580,12 @@
      "confiance": 34
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CFO-BOR-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:39"
+   }
   },
   {
    "quantite": 1,
@@ -564,7 +614,12 @@
      "confiance": 35
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-REG-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:39"
+   }
   },
   {
    "quantite": 35,
@@ -627,7 +682,12 @@
      "confiance": 28
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "POR-BAR-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:39"
+   }
   },
   {
    "quantite": 1,
@@ -656,7 +716,12 @@
      "confiance": 57
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "SSI-DET-02",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:39"
+   }
   },
   {
    "quantite": 12,
@@ -685,7 +750,12 @@
      "confiance": 72
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "PLB-SUR-02",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:39"
+   }
   },
   {
    "quantite": 1,
@@ -714,7 +784,12 @@
      "confiance": 38
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-VEN-02",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:41"
+   }
   },
   {
    "quantite": 4,
@@ -743,7 +818,12 @@
      "confiance": 44
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-VEN-02",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:41"
+   }
   },
   {
    "quantite": 1,
@@ -772,7 +852,12 @@
      "confiance": 44
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-VEN-02",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:41"
+   }
   },
   {
    "quantite": 5,
@@ -801,7 +886,12 @@
      "confiance": 43
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "PLB-EXT-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:42"
+   }
   },
   {
    "quantite": 36,
@@ -898,7 +988,12 @@
      "confiance": 27
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-SPL-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:42"
+   }
   },
   {
    "quantite": 1,
@@ -927,7 +1022,12 @@
      "confiance": 42
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "PLB-FOS-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:43"
+   }
   },
   {
    "quantite": 1,
@@ -956,7 +1056,12 @@
      "confiance": 37
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "PLB-FOS-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:44"
+   }
   },
   {
    "quantite": 1,
@@ -985,7 +1090,12 @@
      "confiance": 39
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "SOT-TOI-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:44"
+   }
   },
   {
    "quantite": 1,
@@ -1014,7 +1124,12 @@
      "confiance": 41
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-POM-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:45"
+   }
   },
   {
    "quantite": 1,
@@ -1043,7 +1158,12 @@
      "confiance": 41
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-POM-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:46"
+   }
   },
   {
    "quantite": 1,
@@ -1072,7 +1192,12 @@
      "confiance": 42
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-POM-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:46"
+   }
   },
   {
    "quantite": 1,
@@ -1101,7 +1226,12 @@
      "confiance": 31
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CFO-BAC-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:46"
+   }
   },
   {
    "quantite": 1,
@@ -1130,7 +1260,12 @@
      "confiance": 31
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "BIO-ECH-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:47"
+   }
   },
   {
    "quantite": 1,
@@ -1159,7 +1294,12 @@
      "confiance": 38
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "PLB-MAI-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:47"
+   }
   },
   {
    "quantite": 1,
@@ -1188,7 +1328,12 @@
      "confiance": 73
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-CTA-05",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:48"
+   }
   },
   {
    "quantite": 1,
@@ -1217,7 +1362,12 @@
      "confiance": 34
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "BIO-ECH-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:48"
+   }
   },
   {
    "quantite": 1,
@@ -1246,7 +1396,12 @@
      "confiance": 42
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-ARM-03",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:49"
+   }
   },
   {
    "quantite": 1,
@@ -1275,7 +1430,12 @@
      "confiance": 20
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CFA-GTB-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:49"
+   }
   },
   {
    "quantite": null,
@@ -1338,11 +1498,16 @@
      "confiance": 27
     }
    ],
-   "choix": null
+   "choix": {
+    "id": "CVC-RID-01",
+    "type": "suggestion",
+    "par": "",
+    "le": "2026-12-14T15:26:52"
+   }
   }
  ],
  "apprentissage": null,
- "modifie_le": "2026-12-09T14:37:35",
+ "modifie_le": "2026-12-14T15:26:52",
  "k": {
   "pilotage": 30.0,
   "maitrise_site": 20.0,

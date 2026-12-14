@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Base FDV</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fdv.css">
+</head>
+<body class="page-fdv">
+<main>
+  <div class="fdv-bar">
+    <label class="choix-chiffrage"><span class="sr-only">Chiffrage</span><select id="chiffrage"></select></label>
+    <button type="button" id="nouveau" class="small-btn">Nouveau</button>
+    <button type="button" id="enregistrer" class="small-btn" title="Télécharge ce chiffrage dans un fichier .json">Enregistrer</button>
+    <button type="button" id="charger" class="small-btn" title="Reprend un chiffrage enregistré en .json">Charger</button>
+    <input type="file" id="fichier" accept=".json,application/json" hidden>
+    <span id="statut" class="etat" role="status"></span>
+    <button type="button" id="maj" class="small-btn" hidden>Mettre à jour equipements</button>
+  </div>
+  <div id="messages"></div>
+
+  <section id="vue-feuille" hidden>
+    <div class="formule-bar">
+      <span id="adresse" aria-label="Cellule active"></span>
+      <span id="verrou"></span>
+      <input type="text" id="formule" aria-label="Contenu de la cellule" autocomplete="off" spellcheck="false">
+      <span class="legende"><i></i>verrouillé (formule)</span>
+      <button type="button" id="annuler" class="ghost outil" title="Annuler (Ctrl+Z)" aria-label="Annuler"></button>
+      <button type="button" id="refaire" class="ghost outil" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"></button>
+      <button type="button" id="zoom-moins" class="ghost outil" aria-label="Zoom arrière">−</button>
+      <button type="button" id="zoom" class="ghost outil" title="Ajuster à la largeur"></button>
+      <button type="button" id="zoom-plus" class="ghost outil" aria-label="Zoom avant">+</button>
+    </div>
+    <div id="grille"></div>
+  </section>
+
+  <section id="vue-export" hidden>
+    <div class="page-head"><h1>Exporter</h1>
+      <p class="page-sub">Vérifiez l'aperçu du fichier final, puis téléchargez-le.</p></div>
+    <div id="export"></div>
+  </section>
+  <div id="avis" role="status" aria-live="polite"></div>
+</main>
+<script src="vendor/hyperformula.full.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/format.js"></script>
+<script src="js/moteur.js"></script>
+<script src="js/grille.js"></script>
+<script>$("#annuler").innerHTML = icon("undo"); $("#refaire").innerHTML = icon("redo");</script>
+<script src="js/fdv.js"></script>
+</body>
+</html>
