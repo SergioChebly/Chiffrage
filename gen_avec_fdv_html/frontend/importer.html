@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Importer · Chiffrage</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <div class="page-head">
+    <h1>Importer une liste client</h1>
+    <p class="help">Déposez le fichier du client. L'outil trouve tout seul la feuille, la colonne des équipements et
+      celle des quantités : vérifiez l'aperçu, corrigez si besoin, puis lancez le matching.</p>
+  </div>
+
+  <details id="resume" class="hidden">
+    <summary>Reprendre une liste déjà commencée</summary>
+    <label class="field" for="resume-select">Liste</label>
+    <select id="resume-select"></select>
+    <p><button id="resume-btn" type="button">Reprendre cette liste</button></p>
+  </details>
+
+  <label class="field" for="client">Nom du client</label>
+  <input type="text" id="client" placeholder="Ex. : Résidence Les Pins">
+
+  <label class="field" for="file">Fichier du client</label>
+  <label class="dropzone" id="dropzone">
+    <input type="file" id="file">
+    <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+    <span class="dz-title">Glissez le fichier ici ou <u>choisissez-le</u></span>
+    <span class="caption">Excel (.xlsx, .xls, .xlsb), .ods, .csv, .txt, Word (.docx), PDF, scans et photos (.jpg, .png…)</span>
+    <span class="dz-file hidden" id="dz-file"></span>
+  </label>
+
+  <div id="errors"></div>
+
+  <section id="analysis" class="hidden">
+    <div class="box">
+      <div id="ocr" class="hidden"></div>
+
+      <div class="row">
+        <div>
+          <label class="field" for="sheet">Feuille</label>
+          <select id="sheet"></select>
+        </div>
+        <div>
+          <label class="field" for="column">Colonne des équipements</label>
+          <select id="column"></select>
+          <div class="caption" id="column-caption"></div>
+        </div>
+      </div>
+
+      <label class="field" for="qty">Colonne des quantités</label>
+      <select id="qty" title="Les heures par an sont multipliées par la quantité."></select>
+      <div class="caption" id="qty-caption"></div>
+      <div id="qty-warning" class="hidden"></div>
+
+      <details>
+        <summary>Les titres des colonnes ne sont pas sur la bonne ligne ?</summary>
+        <label class="field" for="header">Numéro de la ligne qui contient les titres des colonnes</label>
+        <div class="buttons" style="align-items:center">
+          <input type="number" id="header" min="1" max="50" step="1" style="max-width:8rem">
+          <button id="header-btn" type="button">Relire avec cette ligne</button>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="preview-title"></h2>
+    <div id="preview"></div>
+
+    <p style="margin-top:1.8rem"><button id="launch" type="button" class="primary btn-lg">Lancer le matching</button></p>
+    <div id="launch-errors"></div>
+  </section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/importer.js"></script>
+</body>
+</html>
