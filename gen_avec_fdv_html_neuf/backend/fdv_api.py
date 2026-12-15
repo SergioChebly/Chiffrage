@@ -21,8 +21,11 @@ from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-from . import classeur as K
-from . import fdv_calcul as C
+
+from backend import classeur as K
+from backend import fdv_calcul as C
+
+
 
 DOSSIER = Path(__file__).resolve().parent.parent / "chiffrages"
 FORMAT, VERSION = "chiffrage-fdv", 2
