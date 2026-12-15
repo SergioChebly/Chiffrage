@@ -92,7 +92,7 @@ class Moteur {
   }
 }
 
-// Même résultat entre le navigateur et LibreOffice ? (cellule vide = texte vide ; nombres à 1e-9 près)
+// Même résultat entre le navigateur et le tableur (Excel) ? (cellule vide = texte vide ; nombres à 1e-9 près)
 function memeValeur(a, b) {
   a = a === null || a === undefined ? "" : a; b = b === null || b === undefined ? "" : b;
   if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));

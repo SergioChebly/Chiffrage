@@ -11,3 +11,5 @@ scikit-learn
 fastapi
 uvicorn
 python-multipart
+pypdfium2
+pywin32; sys_platform == "win32"

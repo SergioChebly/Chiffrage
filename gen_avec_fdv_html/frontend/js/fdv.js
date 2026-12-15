@@ -1,423 +1,469 @@
-// Pages FDV : affichage des champs décrits par le serveur (/api/fdv/schema), enregistrement automatique,
-// recalcul, exports. Aucun calcul métier ici : toutes les valeurs calculées viennent du fichier Excel recalculé.
-const PAGE = document.body.dataset.page;
-const page = $("#page"), messages = $("#messages");
-let ch = null;        // état du chiffrage : {id, client, entrees, valeurs, a_jour, …}
-let sections = [];    // sections de la page
+// Pages de la Base FDV : une feuille du classeur par page (fdv.html#info-cdc, fdv.html#fdv…) et la page Exporter.
+// Le moteur de calcul est chargé une fois ; changer de feuille ne recharge rien.
 
-// ------------------------------------------------------------------ nombres
-const nf = (v, min, max) => v.toLocaleString("fr-FR", { minimumFractionDigits: min, maximumFractionDigits: max });
-function affiche(v, fmt) {
-  if (v === null || v === undefined || v === "") return "–";
-  if (typeof v !== "number") return String(v);
-  if (fmt === "pct") return nf(v * 100, 0, 2) + " %";
-  if (fmt === "eur") return nf(v, 2, 2) + " €";
-  if (fmt === "h") return nf(v, 1, 1) + " h";
-  return nf(v, 0, 2);
-}
-// Valeur enregistrée -> texte du champ (12 chiffres significatifs : pas d'arrondi visible)
-function saisieTexte(v, kind) {
-  if (v === null || v === undefined) return "";
-  if (kind === "percent") v = v * 100;
-  return typeof v === "number" ? String(Number(v.toPrecision(12))).replace(".", ",") : String(v);
-}
-// Texte du champ -> valeur à enregistrer ; undefined si ce n'est pas un nombre
-function lire(champ, kind) {
-  if (champ.type === "checkbox") return champ.checked ? "Oui" : "Non";
-  const t = champ.value.trim();
-  if (t === "") return null;
-  if (kind !== "number" && kind !== "percent") return t;
-  const n = Number(t.replace(/\s/g, "").replace(",", "."));
-  if (!Number.isFinite(n)) return undefined;
-  return kind === "percent" ? Number((n / 100).toPrecision(14)) : n;
-}
-
-// ------------------------------------------------------------------ champs
-const estNombre = f => f.kind === "number" || f.kind === "percent";
-function saisie(f, aria) {
-  const v = ch.entrees[f.key];
-  const attrs = `data-key="${esc(f.key)}" data-kind="${f.kind}"` + (aria ? ` aria-label="${esc(aria)}"` : "");
-  if (f.kind === "list") {
-    const noms = f.labels || {};
-    const texte = o => o === "auto" ? `Comme le niveau (${ch.entrees[f.niveau]})` : noms[o] || o;
-    const vide = v === null || v === undefined || !f.options.includes("Oui") ? `<option value=""></option>` : "";
-    return `<select ${attrs}${f.niveau ? ` data-niveau="${esc(f.niveau)}"` : ""}>${vide}${f.options.map(o =>
-      `<option value="${esc(o)}" ${o === v ? "selected" : ""}>${esc(texte(o))}</option>`).join("")}</select>`;
-  }
-  if (f.kind === "date") return `<input type="date" ${attrs} value="${esc(v || "")}">`;
-  return `<input type="text" ${estNombre(f) ? 'inputmode="decimal"' : ""} autocomplete="off" ${attrs}
-    placeholder="${esc(f.placeholder || "")}" value="${esc(saisieTexte(v, f.kind))}">`;
-}
-const calcule = c => `<output data-calc="${esc(c.calc)}" data-fmt="${c.fmt}">${esc(affiche(ch.valeurs[c.calc], c.fmt))}</output>`;
-
-function champForm(f) {
-  if (f.calc) return `<div class="computed"><span>${esc(f.label)}</span>${calcule(f)}</div>`;
-  const unite = f.unit || (f.kind === "percent" ? "%" : "");
-  const notes = f.hint ? [esc(f.hint)] : [];
-  if (f.recommande !== undefined) notes.push(`recommandé : ${affiche(f.recommande, "pct")}`);
-  if (f.coef && ch.coefs_matching && Math.abs(ch.coefs_matching[f.key] - (ch.entrees[f.key] || 0)) > 1e-9) {
-    notes.push(`saisi dans le matching : ${affiche(ch.coefs_matching[f.key], "pct")}`);
-  }
-  if (f.recommandation_marche) notes.push(`<span data-reco>${esc(recommandation(f.recommandation_marche))}</span>`);
-  return `<label class="field"><span>${esc(f.label)}</span>
-    <span class="with-unit">${saisie(f)}${unite ? `<span class="unit">${esc(unite)}</span>` : ""}</span>
-    ${notes.map(n => `<span class="caption">${n}</span>`).join("")}</label>`;
-}
-function recommandation(r) {
-  const m = ch.entrees["FDV!type_marche"];
-  return m ? `recommandé : ${r[m]}` : `recommandé : ${r.mono} en mono-site, ${r.multi} en multi-site`;
-}
-
-// ------------------------------------------------------------------ sections
-const kpi = f => `<div class="counter"><div class="n">${calcule(f)}</div><div class="l"><span>${esc(f.label)}</span></div></div>`;
-const RENDU = {
-  form(s) {
-    if (s.layout === "totals") {
-      return `<div class="totals">${s.fields.map(f => `<div>${esc(f.label)}${calcule(f)}</div>`).join("")}</div>`;
-    }
-    let corps;
-    if (s.layout === "checks") {
-      corps = `<div class="checks">${s.fields.map(f => `<label class="check-line"><input type="checkbox" data-key="${esc(f.key)}"
-        data-kind="list" ${ch.entrees[f.key] === "Oui" ? "checked" : ""}><span>${esc(f.label)}</span></label>`).join("")}</div>`;
-    } else if (s.layout === "kpis") {
-      corps = `<div class="counters kpis">${s.fields.map(kpi).join("")}</div>`;
-    } else if (s.layout === "notes") {
-      corps = `<div class="box notes">${s.fields.map(f => `<div>${esc(f.label)}${calcule(f)}</div>`).join("")}</div>`;
-    } else corps = `<div class="fields">${s.fields.map(champForm).join("")}</div>`;
-    const v = s.visible ? ` data-visible-key="${esc(s.visible.key)}" data-visible-value="${esc(s.visible.value)}"` : "";
-    return `<section class="section"${v}>${s.title ? `<h2>${esc(s.title)}</h2>` : ""}` +
-      `${s.help ? `<p class="caption">${esc(s.help)}</p>` : ""}${corps}</section>`;
-  },
-  grid(s) {
-    const droite = s.columns.map((_, i) => i > 0 && s.rows.some(r => {
-      const c = r.cells[i];
-      return c && (c.calc ? c.fmt !== "text" : estNombre(c));
-    }));
-    const cellule = (c, i) => {
-      const html = c.calc ? calcule(c)
-        : c.key ? saisie(c, c.label) + (c.kind === "percent" ? '<span class="unit">%</span>' : "") : esc(c.text || "");
-      return `<td class="${droite[i] ? "r" : ""}">${html}</td>`;
-    };
-    return `<section class="section"><h2>${esc(s.title)}</h2>${s.help ? `<p class="caption">${esc(s.help)}</p>` : ""}
-      <div class="grid-wrap"><table class="grid"><thead><tr>${s.columns.map((c, i) =>
-        `<th class="${droite[i] ? "r" : ""}">${esc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${s.rows.map(r => `<tr class="${r.total ? "total" : ""}">${r.cells.map(cellule).join("")}</tr>`).join("")}</tbody></table></div></section>`;
-  },
-  prestations: () => `<div id="prestations"></div>`,
-  recap: s => recap(s),
+const E = {
+  modele: null, ch: null, moteur: null,
+  matching: {},                     // {cle: valeur} des lignes du matching dans equipements
+  grille: null, feuille: null,
+  annuler: [], refaire: [],         // [{feuille, l, c, avant, apres}]
+  aEnregistrer: {}, envoi: null, minuterie: null,
 };
+const NIVEAUX = "Info CDC", EQUIPEMENTS = "equipements", PARAMS = "Paramètres";
+const COEFS = ["C46", "C47", "C48", "C49"];
+const MONO = "FDV!F4", MULTI = "FDV!F5", SOFT_FM = PARAMS + "!B15", PRISE_EN_CHARGE = PARAMS + "!B39";
 
-function dessine() {
-  page.innerHTML = sections.map(s => RENDU[s.type](s)).join("");
-  visibilite();
-  const p = sections.find(s => s.type === "prestations");
-  if (p) montePrestations(p);
-}
-// Met à jour les valeurs calculées sans toucher aux champs de saisie
-function rafraichit() {
-  if (PAGE === "recapitulatif") return dessine();
-  if (PAGE === "equipements") return chargeEquipements();
-  page.querySelectorAll("[data-calc]").forEach(o => { o.textContent = affiche(ch.valeurs[o.dataset.calc], o.dataset.fmt); });
-}
-function visibilite() {
-  page.querySelectorAll("[data-visible-key]").forEach(s => {
-    s.hidden = ch.entrees[s.dataset.visibleKey] !== s.dataset.visibleValue;
-  });
-}
+const feuille = nom => E.modele.feuilles.find(f => f.nom === nom);
+const caseNiveau = (nom, l, c) => nom === NIVEAUX && l >= 20 && l <= 29 && c >= 8 && c <= 11;  // H20:K29
+const formuleNiveau = c => "=Niveau" + (c - 7);
 
-// ------------------------------------------------------------------ enregistrement automatique
-let attente = {}, minuteur = null, file = Promise.resolve(), refus = false;
+// ------------------------------------------------------------------ contenu des cellules
+function origine(cle) {  // ce que contient la cellule tant que l'utilisateur n'y a rien saisi
+  if (cle in E.matching) return E.matching[cle];
+  const k = cle.lastIndexOf("!"), x = feuille(cle.slice(0, k)).cellules[cle.slice(k + 1)];
+  return x ? x[2] || x[0] : null;
+}
+const contenu = cle => cle in E.ch.cellules ? E.ch.cellules[cle] : origine(cle);
+function verrouillee(nom, l, c) {
+  const x = feuille(nom).cellules[adresse(l, c)];
+  return !!(x && x[2]) && !caseNiveau(nom, l, c);
+}
+const styleDe = (nom, a) => { const x = feuille(nom).cellules[a]; return x ? E.modele.styles[x[1]] : { n: "General" }; };
 
-function modifie(champ) {
-  const { key, kind } = champ.dataset;
-  const v = lire(champ, kind);
-  erreurChamp(champ, v === undefined ? "Entrez un nombre." : "");
-  if (v === undefined) { delete attente[key]; return; }
-  ch.entrees[key] = v;
-  page.querySelectorAll(`[data-niveau="${CSS.escape(key)}"] option[value="auto"]`).forEach(o => {
-    o.textContent = `Comme le niveau (${v})`;
-  });
-  const reco = $("[data-reco]", page);
-  if (reco) {
-    const f = sections.flatMap(s => s.fields || []).find(x => x.recommandation_marche);
-    reco.textContent = recommandation(f.recommandation_marche);
-  }
-  visibilite();
-  programme(key, v);
+function chargeMatching() {
+  E.matching = {};
+  E.ch.lignes.forEach((ligne, i) => E.modele.import.forEach(([col], k) => { E.matching[`${EQUIPEMENTS}!${col}${i + 2}`] = ligne[k]; }));
 }
-function programme(key, v) {
-  attente[key] = v;
-  clearTimeout(minuteur);
-  minuteur = setTimeout(enregistre, 500);
-}
-function erreurChamp(champ, texte) {
-  const hote = champ.closest("label, td"), ancien = $(".field-error", hote);
-  if (ancien) ancien.remove();
-  if (!texte) { champ.removeAttribute("aria-invalid"); return; }
-  champ.setAttribute("aria-invalid", "true");
-  hote.insertAdjacentHTML("beforeend", `<span class="field-error">${esc(texte)}</span>`);
-}
-// Envoie les champs modifiés, un envoi après l'autre ; renvoie true si tout est enregistré
-function enregistre() {
-  clearTimeout(minuteur);
-  file = file.then(async () => {
-    const lot = attente;
-    attente = {};
-    if (!Object.keys(lot).length) return !refus;
-    try {
-      const r = await api(`/fdv/${ch.id}/entrees`, { method: "PUT", body: { entrees: lot } });
-      ch.a_jour = r.a_jour;
-      refus = false;
-      $("#save-errors").innerHTML = "";
-      if ("FDV!C6" in lot) ch.client = lot["FDV!C6"] || "";
-    } catch (e) {
-      refus = true;
-      attente = { ...lot, ...attente };  // renvoyé avec la prochaine correction
-      showError($("#save-errors"), e, "Non enregistré");
-    }
-    etatBarre();
-    return !refus;
-  });
-  return file;
-}
-window.addEventListener("pagehide", () => {  // départ de la page avant la fin du délai
-  if (!ch || !Object.keys(attente).length || refus) return;
-  fetch(`/api/fdv/${ch.id}/entrees`, { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ entrees: attente }) });
-});
-page.addEventListener("input", e => { if (e.target.dataset.key) modifie(e.target); });
-
-// ------------------------------------------------------------------ barre d'actions
-function barre() {
-  $("#bar").innerHTML = `<div class="fdv-bar">
-      <div class="client"><b id="client"></b><span class="etat" id="etat" role="status"></span></div>
-      <button type="button" class="small-btn primary" id="recalc">Recalculer</button>
-      <button type="button" class="small-btn" id="xlsx">${icon("download")}Exporter Excel</button>
-      <button type="button" class="small-btn" id="pdf">${icon("download")}Exporter PDF</button>
-      <button type="button" class="small-btn ghost" id="save">Enregistrer le chiffrage</button>
-      <button type="button" class="small-btn ghost" id="load">Charger un chiffrage</button>
-    </div>`;
-  $("#recalc").addEventListener("click", recalcule);
-  $("#xlsx").addEventListener("click", () => telecharge("excel", "Calcul et préparation du fichier Excel…"));
-  $("#pdf").addEventListener("click", () => telecharge("pdf", "Calcul et préparation du PDF…"));
-  $("#save").addEventListener("click", () => telecharge("projet", "Enregistrement…"));
-  $("#load").addEventListener("click", chargeFichier);
-  $("#bar").insertAdjacentHTML("afterend", `<div id="save-errors"></div>`);
-  etatBarre();
-}
-function etatBarre() {
-  $("#client").textContent = ch.client || "Client sans nom";
-  const e = $("#etat");
-  e.className = "etat" + (ch.a_jour ? "" : " warn");
-  e.textContent = ch.a_jour
-    ? `À jour, calculé le ${new Date(ch.calcule_le).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}`
-    : ch.calcule_le ? "Saisies modifiées : recalculez pour mettre à jour les résultats" : "Pas encore calculé";
-}
-// Enregistre les saisies en attente ; false s'il reste une erreur à corriger
-async function pret() {
-  if (page.querySelector('[aria-invalid="true"]')) {
-    showError(messages, new ApiError(["Corrigez d'abord le champ signalé en rouge."]));
-    return false;
-  }
-  messages.innerHTML = "";
-  return enregistre();
-}
-async function recalcule() {
-  if (!await pret()) return;
-  const fin = busy("Recalcul du fichier Excel (jusqu'à une trentaine de secondes)…");
-  try {
-    ch = await api(`/fdv/${ch.id}/recalculer`, { method: "POST" });
-    etatBarre(); rafraichit(); alerteMatching();
-  } catch (e) { showError(messages, e); }
-  finally { fin(); }
-}
-async function telecharge(quoi, texte) {
-  if (!await pret()) return;
-  const fin = busy(texte);
-  try {
-    const res = await fetch(`/api/fdv/${ch.id}/${quoi}`);
-    if (!res.ok) throw new ApiError((await res.json().catch(() => ({}))).messages || [`Erreur ${res.status}`], res.status);
-    const nom = /filename\*?=(?:utf-8'')?"?([^";]+)"?/i.exec(res.headers.get("Content-Disposition") || "");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(await res.blob());
-    a.download = nom ? decodeURIComponent(nom[1]) : quoi;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    if (quoi !== "projet" && !ch.a_jour) { ch = await api(`/fdv/${ch.id}`); etatBarre(); rafraichit(); }
-  } catch (e) { showError(messages, e); }
-  finally { fin(); }
-}
-function chargeFichier() {
-  const input = el(`<input type="file" accept=".json,application/json">`);
-  input.addEventListener("change", async () => {
-    const form = new FormData();
-    form.append("fichier", input.files[0]);
-    try {
-      const r = await api("/fdv/charger", { form });
-      if (r.ignores.length) flash(`Champs absents du template actuel, ignorés : ${r.ignores.join(", ")}`, "warning");
-      else flash("Chiffrage chargé. Recalculez pour afficher les résultats.");
-      localStorage.setItem("chiffrage_id", r.id);
-      location.reload();
-    } catch (e) { showError(messages, e); }
-  });
-  input.click();
-}
-function alerteMatching() {
-  const ancien = $("#alerte-matching");
-  if (ancien) ancien.remove();
-  if (!ch.matching_modifie) return;
-  const a = el(`<div id="alerte-matching">${msgBox("warning", `Le matching a changé depuis la dernière reprise dans ce chiffrage.
-    <button type="button" class="small-btn">Reprendre les nouvelles lignes</button>`)}</div>`);
-  $("button", a).addEventListener("click", async () => {
-    if (!await pret()) return;
-    try {
-      await api("/fdv/depuis-session", { method: "POST", body: { session_id: ch.session_id, chiffrage_id: ch.id } });
-      location.reload();
-    } catch (e) { showError(messages, e); }
-  });
-  messages.after(a);
+function construitMoteur() {
+  E.moteur = new Moteur(E.modele, [...new Set([...Object.keys(E.matching), ...Object.keys(E.ch.cellules)])], contenu);
 }
 
-// ------------------------------------------------------------------ equipements
-async function chargeEquipements() {
-  const d = await api(`/fdv/${ch.id}/equipements`);
-  page.innerHTML = `<p class="muted">${d.rows.length} lignes. Les trois dernières colonnes viennent du recalcul.</p>
-    <div class="equip">${dataTable(d.columns, d.rows)}</div>`;
-}
-
-// ------------------------------------------------------------------ prestations
-function montePrestations(s) {
-  const hote = $("#prestations");
-  const cols = [["id", "ID équipement"], ["libelle", "Libellé"], ["categorie", "Catégorie"], ["prestation", "Prestation"],
-                ["montant", "Montant EUR"], ["periodicite", "Périodicité"]];
-  const lignes = (ch.entrees["Prestations!lignes"] || []).map(l => ({ ...l }));
-
-  function envoie() {  // une ligne ajoutée mais encore vide n'est pas envoyée
-    const utiles = lignes.filter(l => Object.entries(l).some(([k, v]) => k !== "categorie" && v !== null && v !== undefined));
-    ch.entrees["Prestations!lignes"] = utiles;
-    programme("Prestations!lignes", utiles);
-  }
-  const champ = (l, k, nom) => k === "categorie"
-    ? `<select data-c="${k}" aria-label="${nom}">${s.categories.map(c => `<option ${c === l[k] ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`
-    : `<input type="text" data-c="${k}" aria-label="${nom}" ${k === "id" ? 'list="ids"' : ""} ${k === "montant" ? 'inputmode="decimal"' : ""} value="${esc(saisieTexte(l[k], "text"))}">`;
-  function rend() {
-    hote.innerHTML = `<div class="buttons" style="margin-bottom:1rem">
-        <button type="button" class="small-btn" data-add>${icon("plus")}Ajouter une ligne</button>
-        <button type="button" class="small-btn" data-base>Reprendre le catalogue de la base</button></div>
-      <datalist id="ids">${ch.ids.map(i => `<option value="${esc(i)}">`).join("")}</datalist>` +
-      (lignes.length ? `<div class="grid-wrap"><table class="grid"><thead><tr>${cols.map(([, t]) => `<th>${t}</th>`).join("")}<th></th></tr></thead>
-        <tbody>${lignes.map((l, i) => `<tr data-i="${i}">${cols.map(([k, t]) => `<td>${champ(l, k, t)}</td>`).join("")}
-          <td><button type="button" class="small-btn ghost" data-del aria-label="Supprimer la ligne ${i + 1}">${icon("x")}</button></td></tr>`).join("")}</tbody></table></div>`
-        : message("info", "Aucune prestation : les consommables et la sous-traitance par équipement comptent 0 dans la FDV."));
-  }
-  hote.addEventListener("input", e => {
-    const tr = e.target.closest("tr[data-i]"), c = e.target.dataset.c;
-    if (!tr || !c) return;
-    const v = lire(e.target, c === "montant" ? "number" : "text");
-    erreurChamp(e.target, v === undefined ? "Entrez un nombre." : "");
-    if (v === undefined) return;
-    lignes[tr.dataset.i][c] = v;
-    envoie();
-  });
-  hote.addEventListener("click", async e => {
-    const del = e.target.closest("[data-del]");
-    if (del) { lignes.splice(Number(del.closest("tr").dataset.i), 1); rend(); envoie(); }
-    if (e.target.closest("[data-add]")) { lignes.unshift({ categorie: s.categories[0] }); rend(); $("tbody input", hote).focus(); }
-    if (e.target.closest("[data-base]")) {
-      if (lignes.length && !confirm("Remplacer les lignes actuelles par le catalogue de la base ?")) return;
-      try { lignes.splice(0, lignes.length, ...await api("/fdv/catalogue-base")); rend(); envoie(); }
-      catch (err) { showError(messages, err); }
-    }
-  });
-  rend();
-}
-
-// ------------------------------------------------------------------ récapitulatif
-const val = c => c ? ch.valeurs[c.calc] : null;
-
-// parts : [{label, v, couleur}] ; la légende donne chaque valeur, l'infobulle la part
-function anneau(titre, parts, unite, dec) {
-  const total = parts.reduce((a, p) => a + p.v, 0);
-  if (!total) return `<figure class="chart"><figcaption>${esc(titre)}</figcaption><p class="muted">Aucune valeur à afficher.</p></figure>`;
-  const pt = (r, a) => `${80 + r * Math.cos(a)} ${80 + r * Math.sin(a)}`;
-  let angle = -Math.PI / 2;
-  const arcs = parts.filter(p => p.v > 0).map(p => {
-    const d = Math.min(p.v / total, .9999) * 2 * Math.PI, a = angle, b = angle += d, g = d > Math.PI ? 1 : 0;
-    return `<path style="fill:var(${p.couleur})" d="M${pt(76, a)}A76 76 0 ${g} 1 ${pt(76, b)}L${pt(48, b)}A48 48 0 ${g} 0 ${pt(48, a)}Z">
-      <title>${esc(p.label)} : ${nf(p.v, dec, dec)} ${unite} (${nf(100 * p.v / total, 0, 1)} %)</title></path>`;
-  }).join("");
-  return `<figure class="chart"><figcaption>${esc(titre)}</figcaption><div class="donut">
-    <svg viewBox="0 0 160 160" role="img" aria-label="${esc(titre)}">${arcs}<text x="80" y="82">${nf(total, dec, dec)}</text>
-      <text class="sub" x="80" y="97">${unite}</text></svg>
-    <ul class="legend">${parts.map(p => `<li><i style="background:var(${p.couleur})"></i>${esc(p.label)}<span>${nf(p.v, dec, dec)}</span></li>`).join("")}</ul>
-  </div></figure>`;
-}
-function tableau(titres, lignes) {
-  const cellules = (tag, l) => l.map((c, i) => `<${tag} class="${i ? "r" : ""}">${c}</${tag}>`).join("");
-  return `<div class="grid-wrap"><table class="grid"><thead><tr>${cellules("th", titres)}</tr></thead>
-    <tbody>${lignes.map(l => `<tr>${cellules("td", l)}</tr>`).join("")}</tbody></table></div>`;
-}
-function recap(s) {
-  if (!ch.calcule_le) return message("info", "Cliquez sur « Recalculer » pour afficher le récapitulatif.");
-  const lots = s.lots.map(l => ({ label: l.label, v: val(l.heures) || 0 }));
-  const max = Math.max(...lots.map(l => l.v));
-  // Anneau : une teinte fixe pour chacun des 7 premiers lots, les suivants regroupés (détail dans les barres)
-  const NB = 7, reste = lots.slice(NB).reduce((a, l) => a + l.v, 0);
-  const partsLots = [...lots.slice(0, NB).map((l, i) => ({ ...l, couleur: `--s${i + 1}` })),
-                     { label: "Autres lots", v: reste, couleur: "--s0" }];
-  return `<section class="counters kpis" aria-label="Chiffres clés">${s.kpis.map(kpi).join("")}</section>
-    <section class="section"><h2>Organigramme prévisionnel</h2>${tableau(["Rôle", "Heures / an", "ETP"],
-      s.roles.map(r => [esc(r.label), affiche(val(r.heures), "h"), affiche(val(r.etp))]))}</section>
-    <section class="section charts">
-      <figure class="chart full"><figcaption>Heures par lot (opérationnel, h / an) : ${affiche(val(s.total_lots))}</figcaption>${lots.map(l =>
-        `<div class="hbar" title="${esc(l.label)} : ${nf(l.v, 1, 1)} h / an"><span>${esc(l.label)}</span><div class="plot">
-          <div class="fill" style="width:${max ? 85 * l.v / max : 0}%"></div><span class="v">${nf(l.v, 1, 1)}</span></div></div>`).join("")}</figure>
-      ${anneau("ETP par rôle", s.etp.map((e, i) => ({ label: e.label, v: val(e.valeur) || 0, couleur: `--s${i + 1}` })), "ETP", 2)}
-      ${anneau("Heures par lot", partsLots, "h", 1)}
-    </section>
-    <section class="section"><h2>Contrôles avant envoi</h2>${tableau(["Contrôle", "Résultat"], s.controles.map(c => {
-      const v = val(c.valeur), ok = v === "OK" || v === 0;
-      return [esc(c.label), `<span class="status ${ok ? "ok" : "bad"}">${icon(ok ? "ok" : "warn")}${esc(affiche(v))}</span>`];
-    }))}</section>`;
-}
-
-// ------------------------------------------------------------------ chiffrage en cours
-async function chiffrageEnCours() {
-  let id = localStorage.getItem("chiffrage_id");
-  if (!id && getSessionId()) {
-    const c = (await api("/fdv")).find(x => x.session_id === getSessionId());
-    if (c) localStorage.setItem("chiffrage_id", id = c.id);
-  }
-  if (id) {
-    try { return await api(`/fdv/${id}`); }
-    catch (e) { if (e.status !== 400) throw e; localStorage.removeItem("chiffrage_id"); }
-  }
-  page.innerHTML = message("warning", "Aucun chiffrage en cours pour cette liste. Validez le matching, puis cliquez sur " +
-    "« Continuer vers la FDV » sur la page Résultats, ou chargez un chiffrage enregistré.") +
-    `<div class="buttons"><a class="btn primary" href="resultats.html">Aller aux résultats du matching${icon("right")}</a>
-     <button type="button" id="load-vide">${icon("upload")}Charger un chiffrage</button></div>`;
-  $("#load-vide").addEventListener("click", chargeFichier);
+// ------------------------------------------------------------------ cas particuliers des feuilles
+// Cases à cocher : [valeur cochée, valeur décochée]
+function coche(nom, a) {
+  const m = /^B(\d+)$/.exec(a), l = m ? +m[1] : 0;
+  if (nom === PARAMS && ((l >= 9 && l <= 12) || (l >= 17 && l <= 37))) return ["Oui", "Non"];
+  if (nom === "FDV" && (a === "F4" || a === "F5")) return ["X", null];
   return null;
 }
-function suite() {
-  const pages = NAV.flatMap(([, p]) => p), i = pages.findIndex(([k]) => k === PAGE);
-  const fin = PAGE === "recapitulatif" || PAGE === "materiel";
-  const avant = pages[i - 1], apres = fin ? null : pages[i + 1];
-  page.insertAdjacentHTML("afterend", `<nav class="flow" aria-label="Page précédente et suivante">
-    <a class="btn" href="${avant[1]}">${icon("left")}${avant[2]}</a>
-    ${apres ? `<a class="btn" href="${apres[1]}">${apres[2]}${icon("right")}</a>` : ""}</nav>`);
+// Paramètres : le détail n'apparaît que si la prestation est à « Oui »
+function masquee(nom, l) {
+  if (nom !== PARAMS) return false;
+  return (l >= 16 && l <= 37 && E.moteur.lire(SOFT_FM) !== "Oui") || ((l === 40 || l === 41) && E.moteur.lire(PRISE_EN_CHARGE) !== "Oui");
+}
+function annotations(nom) {
+  if (nom === NIVEAUX) {  // coefficients : le pourcentage recommandé est celui du template
+    return COEFS.map(a => {
+      const cle = `${NIVEAUX}!${a}`, conseil = feuille(nom).cellules[a][0], matching = (E.ch.coefs_matching || {})[cle];
+      const ecart = matching !== undefined && Math.abs(matching - (Number(E.moteur.lire(cle)) || 0)) > 1e-9;
+      return { a: "D" + a.slice(1), html: `recommandé : ${formate(conseil, "0.##%")}` +
+        (ecart ? ` · saisi au matching : ${formate(matching, "0.##%")}` : "") };
+    });
+  }
+  if (nom === PARAMS) {  // fourchette lue dans le texte du template (A41), selon le type de marché de la FDV
+    const type = E.moteur.lire(MONO) === "X" ? "mono" : E.moteur.lire(MULTI) === "X" ? "multi" : null;
+    if (!type) return [{ a: "C40", html: `<a href="#fdv">Cochez d'abord Mono site ou Multi site dans la FDV</a>` }];
+    const m = new RegExp(type + "-site\\s*(\\d+)\\s*[–-]\\s*(\\d+)\\s*%", "i").exec(feuille(nom).cellules.A41[0] || "");
+    return m ? [{ a: "C40", html: `${type}-site, recommandé : ${m[1]} à ${m[2]} %` }] : [];
+  }
+  return [];
+}
+function choix(nom, a) {
+  const [l, c] = position(a), cle = `${nom}!${a}`;
+  if (caseNiveau(nom, l, c)) {
+    const actuel = contenu(cle), auto = formuleNiveau(c);
+    return [{ v: "Oui", texte: "Oui", actuel: actuel === "Oui" }, { v: "Non", texte: "Non", actuel: actuel === "Non" },
+      { v: auto, texte: `auto (suit Niveau ${c - 7} : ${E.moteur.lire(`${NIVEAUX}!C${12 + c}`)})`, actuel: actuel === auto }];
+  }
+  const r = feuille(nom).validations[a];
+  if (!r || r.type !== "liste") return null;
+  return (r.choix || E.moteur.plage(r.ref)).filter(v => !estVide(v)).map(v => ({ v, texte: String(v), actuel: v === E.moteur.lire(cle) }));
 }
 
-(async () => {
-  await setupPage(PAGE, $("h1").textContent, { fdv: true });
+// ------------------------------------------------------------------ saisie
+class Refus extends Error {}
+
+// Vérifie une valeur avant de l'écrire (le serveur refait les mêmes contrôles)
+function controle(nom, a, v) {
+  const [l, c] = position(a), k = coche(nom, a), texte = x => String(x).trim().toLowerCase();
+  if (k) {
+    const oui = k.find(x => texte(x ?? "") === texte(v ?? ""));
+    if (oui !== undefined) return oui;
+    throw new Refus("Cette case se coche ou se décoche.");
+  }
+  const options = choix(nom, a);
+  if (options) {
+    if (caseNiveau(nom, l, c) && (v === null || texte(v) === "auto")) return formuleNiveau(c);
+    if (v === null) return null;
+    const x = options.find(o => texte(o.v) === texte(v));
+    if (x) return x.v;
+    throw new Refus(`Choisissez une valeur de la liste : ${options.map(o => caseNiveau(nom, l, c) && o.v[0] === "=" ? "auto" : o.texte).join(", ")}.`);
+  }
+  const r = feuille(nom).validations[a];
+  if (r && r.type === "nombre" && v !== null && !(typeof v === "number" && v >= r.min && v <= r.max)) {
+    throw new Refus(`Entrez un nombre entre ${r.min} et ${r.max}${r.max === 24 ? " (7,5 pour 7 h 30)" : ""}.`);
+  }
+  return v;
+}
+
+// cellules : [[ligne, colonne, texte ou valeur, est-ce un texte tapé ou collé ?]]
+function ecrit(cellules, { plusieurs = false } = {}) {
+  const f = feuille(E.feuille), avant = {}, apres = {};
+  let verrous = 0, dehors = 0, refus = 0, raison = "";
+  for (const [l, c, brut, estTexte] of cellules) {
+    const a = adresse(l, c), cle = `${f.nom}!${a}`;
+    if (l > f.lignes || c > f.colonnes) { if (!estVide(brut)) dehors++; continue; }
+    const m = E.grille.fusion(l, c);
+    if (m && (m[1] !== l || m[0] !== c)) { if (!estVide(brut)) dehors++; continue; }
+    if (verrouillee(f.nom, l, c)) { verrous++; continue; }
+    let v;
+    try { v = controle(f.nom, a, estTexte ? lit(brut, styleDe(f.nom, a).n) : estVide(brut) ? null : brut); }
+    catch (e) { refus++; raison = e.message; continue; }
+    if (contenu(cle) === v) continue;
+    avant[cle] = contenu(cle); apres[cle] = v;
+  }
+  // Type de marché : cocher l'un décoche l'autre
+  for (const [x, y] of [[MONO, MULTI], [MULTI, MONO]]) {
+    if (apres[x] === "X" && contenu(y) !== null && !(y in apres)) { avant[y] = contenu(y); apres[y] = null; }
+  }
+  if (Object.keys(apres).length) {
+    E.annuler.push({ feuille: f.nom, l: E.grille.a.l, c: E.grille.a.c, avant, apres });
+    if (E.annuler.length > 200) E.annuler.shift();
+    E.refaire = [];
+    applique(apres);
+  }
+  const s = n => n > 1 ? "s" : "";
+  if (!plusieurs) {
+    if (refus) avis(raison);
+    else if (verrous) avis("Cette cellule contient une formule : elle est verrouillée.");
+  } else if (verrous || refus || dehors) {
+    avis([verrous ? `${verrous} cellule${s(verrous)} verrouillée${s(verrous)} (formule${s(verrous)}) non modifiée${s(verrous)}` : "",
+      refus ? `${refus} valeur${s(refus)} refusée${s(refus)} (${raison})` : "",
+      dehors ? `${dehors} valeur${s(dehors)} hors des cellules de la feuille` : ""].filter(Boolean).join(" · "));
+  }
+}
+
+function applique(changements) {
+  for (const [cle, v] of Object.entries(changements)) {
+    if (v === origine(cle)) delete E.ch.cellules[cle]; else E.ch.cellules[cle] = v;
+    E.aEnregistrer[cle] = v;
+  }
+  E.moteur.ecrit(changements);
+  if (E.grille) { E.grille.rafraichit(); montreCellule(); } else if (typeof rafraichitApp === "function") rafraichitApp();
+  if ("FDV!C6" in changements) {  // le nom du client : titre de l'onglet et liste des chiffrages
+    document.title = titre();
+    const o = $("#chiffrage").selectedOptions[0];
+    if (o) o.textContent = o.textContent.replace(/^.*? – /, `${contenu("FDV!C6") || "Sans nom"} – `);
+  }
+  programme();
+  montreBoutons();
+}
+function rejoue(de, vers, sens) {
+  const x = de.pop();
+  if (!x) return;
+  vers.push(x);
+  if (x.vue && x.vue !== E.vue) {  // retour à l'étape (et à l'onglet) où la saisie a été faite
+    E.onglet = x.onglet || E.onglet;
+    history.replaceState(null, "", "#" + x.vue); ouvreEtape(x.vue);
+  }
+  applique(x[sens]);
+}
+const annule = () => rejoue(E.annuler, E.refaire, "avant");
+const refait = () => rejoue(E.refaire, E.annuler, "apres");
+
+// ------------------------------------------------------------------ enregistrement automatique
+function statut(txt, cls = "") { const e = $("#statut"); e.textContent = txt; e.className = "etat " + cls; }
+function programme(delai = 500) { clearTimeout(E.minuterie); statut("Enregistrement…"); E.minuterie = setTimeout(enregistre, delai); }
+async function enregistre() {
+  clearTimeout(E.minuterie);
+  if (E.envoi) { await E.envoi; }
+  const lot = E.aEnregistrer;
+  if (!Object.keys(lot).length) return true;
+  E.aEnregistrer = {};
+  E.envoi = api(`/fdv/${E.ch.id}/cellules`, { method: "PUT", body: { cellules: lot } });
+  try { await E.envoi; E.envoi = null; statut(Object.keys(E.aEnregistrer).length ? "Enregistrement…" : "Enregistré"); return true; }
+  catch (e) {
+    E.envoi = null;
+    if (e.status === 0 || e.status >= 500) {  // réseau ou serveur : on garde tout et on réessaie
+      E.aEnregistrer = { ...lot, ...E.aEnregistrer };
+      programme(3000); statut("Non enregistré, nouvel essai…", "warn");
+    } else { statut("Non enregistré", "warn"); showError($("#messages"), e, "Saisie refusée par le serveur"); }
+    return false;
+  }
+}
+window.addEventListener("pagehide", () => {
+  if (Object.keys(E.aEnregistrer).length) {
+    fetch(`/api/fdv/${E.ch.id}/cellules`, { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cellules: E.aEnregistrer }) });
+  }
+});
+
+// ------------------------------------------------------------------ messages
+let _avis = null;
+function avis(txt) {
+  const e = $("#avis");
+  e.textContent = txt; e.classList.add("on");
+  clearTimeout(_avis); _avis = setTimeout(() => e.classList.remove("on"), Math.max(4000, txt.length * 60));
+}
+const titre = () => `${E.feuille || "Exporter"} · ${contenu("FDV!C6") || "Base FDV"}`;
+
+// ------------------------------------------------------------------ feuille affichée
+function montreCellule() {
+  const g = E.grille, { l, c } = g.a, a = adresse(l, c), v = verrouillee(E.feuille, l, c), barre = $("#formule");
+  $("#adresse").textContent = a;
+  $("#verrou").innerHTML = v ? icon("lock") : "";
+  $("#verrou").title = v ? "Formule verrouillée" : "";
+  barre.readOnly = v || !!coche(E.feuille, a);
+  barre.value = v ? feuille(E.feuille).cellules[a][2] : edition(l, c);
+}
+function edition(l, c) {
+  const a = adresse(l, c), v = contenu(`${E.feuille}!${a}`);
+  return caseNiveau(E.feuille, l, c) && String(v)[0] === "=" ? "auto" : texteEdition(v, styleDe(E.feuille, a).n);
+}
+const cleZoom = nom => "zoom_" + feuille(nom).cle;
+function zoomAjuste(f) {
+  const place = $("#grille").clientWidth - ENTETE_L - 18, w = f.largeurs.reduce((a, b) => a + b, 0);
+  return Math.max(.6, Math.min(1, Math.floor(place / w * 100) / 100));
+}
+function regleZoom(z, garde = true) {
+  z = Math.max(.4, Math.min(2, Math.round(z * 100) / 100));
+  if (garde) localStorage.setItem(cleZoom(E.feuille), z);
+  if (E.grille.z !== z) E.grille.zoom(z);
+  $("#zoom").textContent = Math.round(z * 100) + " %";
+}
+
+function ouvreFeuille(nom) {
+  if (E.feuille === nom && E.grille) return;
+  fermeExport();
+  if (E.grille) E.grille.ferme();
+  E.feuille = nom;
+  $("#vue-feuille").hidden = false;
+  const f = feuille(nom), zoom = Number(localStorage.getItem(cleZoom(nom))) || zoomAjuste(f);
+  E.grille = new Grille($("#grille"), {
+    modele: E.modele, feuille: f, zoom,
+    valeur: (l, c) => E.moteur.valeur(nom, l, c),
+    verrouillee: (l, c) => verrouillee(nom, l, c),
+    edition,
+    masquee: nom === PARAMS ? l => masquee(nom, l) : null,
+    coche: a => coche(nom, a),
+    choix: a => choix(nom, a),
+    annotations: () => annotations(nom),
+    marque: (l, c) => caseNiveau(nom, l, c) && String(contenu(`${nom}!${adresse(l, c)}`))[0] === "=" ? "auto" : "",
+    ecrit, annule, refait, avis,
+    frappe: txt => { $("#formule").value = txt; },
+    selection: () => { if (E.grille) montreCellule(); },
+  });
+  $("#zoom").textContent = Math.round(zoom * 100) + " %";
+  montreCellule();
+  E.grille.prendsFocus();
+  document.title = titre();
+  marqueNav(f.cle);
+}
+function marqueNav(cle) {
+  document.querySelectorAll(".side a").forEach(a => {
+    if (a.getAttribute("href") === "fdv.html#" + cle) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+}
+function route() {
+  const cle = location.hash.slice(1) || "recapitulatif";
+  if (cle === "exporter") { ouvreExport(); return; }
+  const f = E.modele.feuilles.find(x => x.cle === cle && !x.cachee);
+  if (f) ouvreFeuille(f.nom); else location.hash = "recapitulatif";
+}
+
+// ------------------------------------------------------------------ barre d'outils
+function montreBoutons() {
+  $("#annuler").disabled = !E.annuler.length; $("#refaire").disabled = !E.refaire.length;
+  const maj = $("#maj"), session = E.ch.session_id || getSessionId();
+  maj.hidden = !session;
+  maj.classList.toggle("primary", E.ch.matching_modifie || (!E.ch.session_id && !!session));
+  maj.title = E.ch.matching_modifie ? "Le matching a changé depuis la dernière mise à jour" : "Réécrit les colonnes d'import avec l'état actuel du matching";
+}
+async function montreListe() {
+  const select = $("#chiffrage"), tous = await api("/fdv");
+  select.innerHTML = tous.map(c => {
+    const d = new Date(c.modifie_le);
+    return `<option value="${esc(c.id)}" ${c.id === E.ch.id ? "selected" : ""}>${esc(c.client || "Sans nom")} – ${d.toLocaleDateString("fr-FR")} ` +
+      `${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} (${c.lignes} lignes)</option>`;
+  }).join("");
+  E.sessions = Object.fromEntries(tous.map(c => [c.id, c.session_id]));
+}
+async function ouvreChiffrage(id, session) {
+  if (!await enregistre()) return;
+  localStorage.setItem("chiffrage_id", id);
+  if (session && session !== getSessionId()) selectSession(session);
+  if (!session) localStorage.setItem("session_id", "");
+  E.aEnregistrer = {};
+  location.reload();
+}
+async function metAJour() {
+  if (!await enregistre()) return;
+  const session = E.ch.session_id || getSessionId();
   try {
-    ch = await chiffrageEnCours();
-    if (!ch) return;
-    barre();
-    showFlash(messages);
-    alerteMatching();
-    if (PAGE === "equipements") await chargeEquipements();
-    else { sections = (await api("/fdv/schema"))[PAGE]; dessine(); }
-    suite();
-  } catch (e) { showError(messages, e); }
+    if (!await majEquipements(E.ch.id, session)) return;
+    flash("Feuille equipements mise à jour avec le matching.");
+    sessionStorage.setItem("position", JSON.stringify([E.feuille]));
+    location.reload();
+  } catch (e) { showError($("#messages"), e); }
+}
+async function telecharge(url, message, sortie) {
+  sortie.innerHTML = "";
+  const fin = busy(message);
+  try {
+    if (!await enregistre()) return;
+    const res = await fetch(url);
+    if (!res.ok) {
+      let msgs = [`Erreur ${res.status}`];
+      try { msgs = (await res.json()).messages || msgs; } catch (e) { /* pas de JSON */ }
+      throw new ApiError(msgs, res.status);
+    }
+    const a = document.createElement("a"), nom = /filename\*=UTF-8''([^;]+)/.exec(res.headers.get("Content-Disposition") || "");
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = nom ? decodeURIComponent(nom[1]) : "chiffrage";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } catch (e) { showError(sortie, e); }
+  finally { fin(); }
+}
+
+// ------------------------------------------------------------------ page Exporter
+let apercu = null, demande = 0;
+function fermeExport() {
+  demande++;
+  if (apercu) { apercu.ferme(); apercu = null; }
+  $("#vue-export").hidden = true;
+}
+async function ouvreExport() {
+  if (E.grille) { E.grille.ferme(); E.grille = null; }
+  fermeExport();
+  E.feuille = null;
+  const vue = $("#vue-export"), page = $("#export"), moi = ++demande;
+  vue.hidden = false;
+  document.title = titre(); marqueNav("exporter");
+  page.innerHTML = `<div class="attente"><span class="spinner"></span>Excel calcule le fichier (10 à 30 secondes)…</div>`;
+  try {
+    if (!await enregistre()) { page.innerHTML = message("error", "Les dernières saisies ne sont pas enregistrées : réessayez dans un instant."); return; }
+    const r = await api(`/fdv/${E.ch.id}/recalculer`, { method: "POST" });
+    if (moi !== demande) return;
+    montreExport(page, r, moi);
+  } catch (e) { if (moi === demande) showError(page, e); }
+}
+function montreExport(page, r, moi) {
+  const lire = cle => { const { nom, l1, c1 } = zone(cle); return (r.valeurs[nom] || {})[adresse(l1, c1)]; };
+  const eq = r.valeurs[EQUIPEMENTS] || {};
+  let comptees = 0, nonValidees = 0, exclues = 0;
+  for (let l = 2; l <= E.modele.lignes_max + 1; l++) {
+    if (estVide(eq["A" + l]) && estVide(eq["B" + l]) && estVide(eq["C" + l])) continue;
+    if (eq["AF" + l] === 1) comptees++; else if (/^non valid/i.test(eq["AA" + l] || "")) nonValidees++; else exclues++;
+  }
+  const { total, ecarts } = compare(E.moteur, E.modele, r.valeurs);
+  const euros = v => typeof v === "number" ? formate(v, '#,##0.00" €"') : String(v ?? "");
+  const nombre = (v, f, u) => typeof v === "number" ? formate(v, f) + u : String(v ?? "");
+  const court = v => typeof v === "number" ? nombreGeneral(v) : v === null || v === undefined || v === "" ? "(vide)" : String(v);
+  const feuilles = E.modele.feuilles.filter(f => !f.cachee);
+  page.innerHTML = `
+    <section class="resume" aria-label="Résumé">
+      ${[["Client", lire("FDV!C6") || "(à saisir dans la FDV)"], ["Date", new Date().toLocaleDateString("fr-FR")],
+        ["Prix de vente HT", euros(lire("FDV!M75"))], ["Dépenses directes", euros(lire("FDV!M71"))],
+        ["Heures œuvrant / an", nombre(lire("Analyse!D27"), "#,##0.0", " h")], ["Effectif estimé", nombre(lire("Analyse!E8"), "0", "")],
+        ["Équipements comptés", comptees], ["Non validés", nonValidees], ["Exclus", exclues]]
+        .map(([n, v]) => `<div><span>${n}</span><b>${esc(v)}</b></div>`).join("")}
+    </section>
+    <p class="caption">Exclus : non pris en compte, sans équipement choisi, ou Piscine / Biomasse à « Non » dans Paramètres.</p>
+    ${ecarts.length
+      ? msgBox("warning", `<b>${ecarts.length} cellule(s) diffèrent entre l'écran et le fichier.</b> Le fichier fait foi (calculé par Excel) ;
+          vérifiez ces cellules avant l'envoi.<details><summary>Voir les cellules</summary>${dataTable(["Feuille", "Cellule", "À l'écran", "Dans le fichier"],
+          ecarts.slice(0, 200).map(e => [e.feuille, e.cellule, court(e.navigateur), court(e.fichier)]))}</details>`)
+      : message("success", `Le fichier donne les mêmes résultats que l'écran (${formate(total, "#,##0")} formules comparées).`)}
+    <section class="apercu-cadre">
+      <div class="apercu-titre"><h2>Aperçu du fichier</h2><span class="caption">${esc(r.excel)}</span></div>
+      <div class="xl-tabs" role="tablist" aria-label="Feuilles">${feuilles.map((f, i) =>
+        `<button type="button" class="xl-tab" role="tab" data-i="${i}">${esc(f.nom)}</button>`).join("")}</div>
+      <div id="apercu" class="apercu"></div>
+    </section>
+    <div class="sorties">
+      <div class="sortie"><div><h2>Excel</h2><p class="caption">Base FDV complète : formules, listes, commentaires et graphiques conservés.</p>
+        <button type="button" class="primary" id="dl-excel">${icon("download")}Télécharger l'Excel</button></div></div>
+      <div class="sortie"><div id="vignette" class="vignette"><span class="spinner"></span></div>
+        <div><h2>PDF</h2><p class="caption">FDV et Récapitulatif.</p>
+        <button type="button" class="primary" id="dl-pdf">${icon("download")}Télécharger le PDF</button></div></div>
+    </div><div id="erreurs-export"></div>`;
+  const onglets = [...page.querySelectorAll(".xl-tab")];
+  const montre = i => {
+    onglets.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; });
+    if (apercu) apercu.ferme();
+    const f = feuilles[i], v = r.valeurs[f.nom] || {};
+    $("#apercu").scrollTo(0, 0);
+    apercu = new Grille($("#apercu"), { modele: E.modele, feuille: f, lecture: true, zoom: .5, valeur: (l, c) => v[adresse(l, c)] ?? null });
+  };
+  onglets.forEach((b, i) => {
+    b.addEventListener("click", () => montre(i));
+    b.addEventListener("keydown", e => {
+      const d = { ArrowRight: 1, ArrowLeft: onglets.length - 1 }[e.key];
+      if (d) { e.preventDefault(); const n = (i + d) % onglets.length; montre(n); onglets[n].focus(); }
+    });
+  });
+  montre(0);
+  const erreurs = $("#erreurs-export");
+  $("#dl-excel").addEventListener("click", () => telecharge(`/api/fdv/${E.ch.id}/excel`, "Préparation du fichier Excel…", erreurs));
+  $("#dl-pdf").addEventListener("click", () => telecharge(`/api/fdv/${E.ch.id}/pdf`, "Préparation du PDF…", erreurs));
+  const image = new Image();
+  image.alt = "Première page du PDF";
+  image.onload = () => { if (moi === demande) $("#vignette").replaceChildren(image); };
+  image.onerror = () => { if (moi === demande) $("#vignette").innerHTML = `<span class="caption">Aperçu du PDF indisponible</span>`; };
+  image.src = `/api/fdv/${E.ch.id}/vignette?t=${Date.now()}`;
+}
+
+// ------------------------------------------------------------------ démarrage
+(async () => {
+  await setupPage("fdv", "Base FDV", { fdv: true });
+  const messages = $("#messages");
+  const fin = busy("Ouverture du classeur…");
+  try {
+    const ouvert = await api("/fdv/ouvrir", { method: "POST", body: { session_id: getSessionId() || null, chiffrage_id: localStorage.getItem("chiffrage_id") || null } });
+    localStorage.setItem("chiffrage_id", ouvert.id);
+    [E.modele, E.ch] = await Promise.all([api("/fdv/modele"), api("/fdv/" + ouvert.id)]);
+    chargeMatching();
+    await new Promise(r => setTimeout(r, 30));  // laisse le message s'afficher avant le calcul
+    construitMoteur();
+    await montreListe();
+  } catch (e) { fin(); showError(messages, e); return; }
+  fin();
+  if (E.ch.avertissement) messages.insertAdjacentHTML("beforeend", message("warning", E.ch.avertissement));
+  showFlash(messages);
+
+  $("#annuler").addEventListener("click", () => { annule(); });
+  $("#refaire").addEventListener("click", () => { refait(); });
+  $("#maj").addEventListener("click", metAJour);
+  $("#chiffrage").addEventListener("change", e => ouvreChiffrage(e.target.value, E.sessions[e.target.value]));
+  $("#nouveau").addEventListener("click", async () => {
+    try { ouvreChiffrage((await api("/fdv/nouveau", { method: "POST" })).id, null); } catch (e) { showError(messages, e); }
+  });
+  $("#enregistrer").addEventListener("click", () => telecharge(`/api/fdv/${E.ch.id}/projet`, "Préparation du fichier…", messages));
+  $("#charger").addEventListener("click", () => $("#fichier").click());
+  $("#fichier").addEventListener("change", async e => {
+    const fichier = e.target.files[0];
+    e.target.value = "";
+    if (!fichier) return;
+    const form = new FormData();
+    form.append("fichier", fichier);
+    try {
+      const r = await api("/fdv/charger", { form });
+      flash("Chiffrage chargé. Il a été ajouté à la liste, l'ancien n'est pas modifié.");
+      ouvreChiffrage(r.id, r.session_id);
+    } catch (err) { showError(messages, err); }
+  });
+  document.addEventListener("keydown", e => {  // Ctrl+Z / Ctrl+Y hors des champs de saisie
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k === "z") { e.preventDefault(); e.shiftKey ? refait() : annule(); } else if (k === "y") { e.preventDefault(); refait(); }
+  });
+  brancheFormulaires($("#vue-app"));
+  document.addEventListener("visibilitychange", async () => {  // au retour d'un autre onglet : le matching a-t-il avancé ?
+    if (document.hidden || !E.ch.session_id) return;
+    try { E.ch.matching_modifie = (await api("/fdv/" + E.ch.id)).matching_modifie; montreBoutons(); } catch (e) { /* rien */ }
+  });
+  window.addEventListener("hashchange", routeApp);
+  montreBoutons();
+  statut("Enregistré");
+  routeApp();
 })();

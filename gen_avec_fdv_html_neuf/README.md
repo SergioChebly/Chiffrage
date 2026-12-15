@@ -1,12 +1,9 @@
-# Matching équipements – version web (HTML)
+# Chiffrage avec FDV – version web
 
-Même outil que l'application Streamlit de `gen_sans_fdv/`, avec une interface en HTML/CSS/JavaScript
-servie par FastAPI. Le moteur, l'OCR, les calculs d'heures et l'écriture Excel ne sont pas recopiés :
-le serveur importe directement `services.py` (et donc `engine.py`, `matchers.py`, `normalize.py`, `learn.py`,
-`base_writer.py`, `client_reader.py`) depuis le dossier `gen_sans_fdv/`.
-
-La base (`gamme_v4.xlsx`) est dans ce dossier (`gen_sans_fdv_html/`) : c'est la même base pour les deux interfaces.
-Les listes en cours (`sessions/`) et les fichiers Excel produits (`exports/`) restent dans `gen_sans_fdv/`.
+Suite de `gen_sans_fdv_html` : la même application de matching (Importer → Valider → Nouveaux → Résultats),
+puis la **Base FDV** en application : des étapes guidées avec formulaires, boutons et tableaux éditables, et les
+indicateurs (prix de vente, dépenses, heures, effectif) qui se recalculent en direct. À la fin, un aperçu du fichier
+Excel tel qu'il sera exporté, puis le téléchargement de l'Excel calculé et d'un PDF (FDV + Récapitulatif).
 
 ## Installation (une seule fois)
 
@@ -14,61 +11,110 @@ Les listes en cours (`sessions/`) et les fichiers Excel produits (`exports/`) re
 py -m pip install -r requirements.txt
 ```
 
+**Microsoft Excel** doit être installé sur le poste : il calcule le fichier exporté et produit le PDF. Le serveur le
+pilote sans fenêtre, dans une instance à part (vos classeurs ouverts ne sont pas touchés). Rien d'autre à installer.
+Pour le PDF, Excel a besoin d'une imprimante par défaut (« Microsoft Print to PDF » suffit).
+
+Les dossiers `gen_sans_fdv` et `gen_sans_fdv_html` doivent rester à côté de celui-ci : le moteur de matching,
+les listes en cours (`gen_sans_fdv/sessions`) et la base (`gen_sans_fdv_html/gamme_v4.xlsx`) sont partagés.
+
 ## Démarrage
 
-Depuis le dossier `gen_sans_fdv_html` :
+Depuis ce dossier :
 
 ```
-py -m uvicorn backend.main:app
+py -m uvicorn backend.main:app --port 8001
 ```
 
-Puis ouvrir **http://127.0.0.1:8000** dans le navigateur. Pour arrêter : `Ctrl+C` dans la fenêtre du serveur.
+Puis ouvrir **http://127.0.0.1:8001**. Pour arrêter : `Ctrl+C`. (L'outil sans FDV tourne sur le port 8000 :
+les deux peuvent être lancés en même temps.)
 
-Le dossier `gen_sans_fdv` doit rester à côté de `gen_sans_fdv_html` (même dossier parent).
+## Parcours
 
-## Les pages
+1. **Matching** : comme dans l'outil sans FDV. « Continuer vers la FDV » est disponible à chaque étape :
+   **le matching n'a pas besoin d'être fini**. Les lignes pas encore validées arrivent avec la décision « Non validé »
+   et ne sont pas chiffrées.
+2. **Base FDV**, en 8 étapes (menu de gauche ou barre d'étapes ; « Suivant » / « Précédent » en bas de page, et on
+   peut aller directement à n'importe quelle étape) :
 
-| Page | Rôle |
+| Étape | Contenu |
 |---|---|
-| Accueil | Les 4 étapes et la liste en cours |
-| 1. Importer | Déposer le fichier client, vérifier l'aperçu, choisir les colonnes, lancer le matching |
-| 2. Valider | Accepter les lignes sûres, puis vérifier les autres une par une (touches 1, 2, 3, 4, 5, N) |
-| 3. Nouveaux équipements | Créer les équipements absents de la base, ou compléter un équipement existant |
-| 4. Résultats | Récapitulatif, téléchargement du fichier Excel, « Apprendre de cette liste » |
+| 1. Projet | Client, affaire, type de marché (mono / multi-site), contrat, bâtiment |
+| 2. Périmètre technique | Niveaux 1 à 4, niveaux par lot (Auto / Oui / Non), **coefficients de maintenance** avec leur % recommandé, fréquences, demandes d'intervention |
+| 3. Paramètres | Équipements spécifiques (cases à cocher), Soft FM (liste des 21 services si Oui), prise en charge (% du CA P2 avec la fourchette recommandée), co-traitance |
+| 4. Équipements | Lignes du matching, avec recherche et filtres (chiffrées, à valider, exclues) |
+| 5. Taux et marges | Fiche de vente : taux horaires, équipes, fournitures, matériel, sous-traitance, marges MCO / MB, part P5 |
+| 6. Réglages | Hypothèses (prix des accords-cadres, ratios…), catalogue des Prestations, Matériel : tableaux éditables |
+| 7. Récapitulatif | Organigramme prévisionnel, graphiques (ETP par rôle, heures par lot), contrôles avant envoi, détail des heures |
+| 8. Aperçu et export | Aperçu du fichier Excel final (feuille par feuille), téléchargement de l'Excel et du PDF |
 
-Votre nom et la liste en cours se choisissent dans la barre du haut ; ils sont gardés par le navigateur.
+La colonne **En direct** (à droite) suit le prix de vente, les dépenses, les heures, l'effectif et les contrôles
+à chaque saisie.
 
-## Coefficients (en %)
+On peut revenir au matching à tout moment, valider d'autres lignes, puis cliquer **« Mettre à jour equipements »**.
+Seules les colonnes d'import de `equipements` sont réécrites, et les autres saisies ne sont pas touchées.
 
-Les pages **Valider** et **Résultats** affichent les mêmes quatre champs. Ils s'appliquent à chaque ligne ;
-P = heures/an préventif de la ligne (colonne « Heures/an total ») :
+## Suggestions d'après la liste du matching
 
-| Champ | Colonne | Calcul | Défaut |
-|---|---|---|---|
-| Préventif/correctif (%) | h/an correctif | P × % | 10 |
-| Conduite (%) | h/an conduite | P × % | 5 |
-| Encadrement (%) | h/an encadrement | (P + correctif + conduite) × % | 8 |
-| GMAO (%) | h/an GMAO | (P + correctif + conduite) × % | 5 |
+Après « Continuer vers la FDV » ou « Mettre à jour equipements », l'outil propose ce que la liste permet de déduire.
+**Rien n'est rempli sans votre accord** : « Appliquer » (annulable par Ctrl+Z), « Tout appliquer » ou « Ignorer ».
 
-- Les valeurs par défaut (anciennes estimations, à confirmer) sont dans `K_DEFAUTS` (`backend/main.py`) ;
-  elles valent tant que la liste n'a pas sa propre valeur.
-- Un pourcentage s'écrit comme un nombre : **10** signifie 10 %. La virgule est acceptée (`12,5`).
-- Les valeurs sont **enregistrées automatiquement** dans la liste en cours (dans le fichier de session, **pas dans la base**). Les deux pages restent identiques.
-- Champ vidé : les heures correspondantes valent 0 et un avertissement s'affiche.
-- Refusés, avec un message explicite : texte non numérique, 0 ou négatif. Dans ce cas rien n'est enregistré, tant que la valeur n'est pas corrigée.
-- Un changement se répercute aussitôt sur le tableau de la page Résultats.
+| Suggestion | Quand |
+|---|---|
+| Cocher **Piscine** / **Biomasse** | La liste contient des lignes PIS-… / BIO-… (sinon elles ne sont pas chiffrées) |
+| Cocher **Industrie** | Des équipements de la liste sont de type « Industrie » dans la base |
+| Cocher **Data center** | La typologie du bâtiment (étape Projet) est « Data center » (et inversement) |
+| **Niveau 1 à 4** : Oui / Non | Des lignes ont des opérations de ce niveau mais il est à Non, ou aucune n'en a mais il est à Oui |
 
-## À savoir
+Les suggestions s'affichent sur l'étape Équipements (toutes), Paramètres et Périmètre technique (les leurs), et leur
+nombre dans la colonne En direct. Une suggestion ignorée ne revient que si la liste change.
 
-- Ne travaillez pas sur la même liste en même temps dans Streamlit et dans cette version.
-- Un fichier déposé sur la page Importer reste en mémoire du serveur jusqu'au lancement du matching :
-  si le serveur a été redémarré entre-temps, déposez-le de nouveau.
-- La documentation de l'API (pour un développeur) est sur http://127.0.0.1:8000/docs.
-- **Export Excel** (`backend/export_excel.py`, pas `services.export_results`) : les coefficients K sont ceux
-  saisis ici (session), jamais la feuille Parametres de la base. La feuille « Paramètres » du fichier contient les
-  4 pourcentages utilisés (cellules bleues) et leur base de calcul ; les 4 colonnes sont des formules (voir le
-  tableau ci-dessus) et une ligne « Total » fait les sommes : changer un pourcentage ou des heures dans Excel recalcule tout.
-  Après une mise à jour du code, redémarrez le serveur (sinon l'ancien export reste actif).
-  Tests : `py -m unittest test_export -v`.
-- Noms internes (services.py) : `coeff_correctif`, `coeff_conduite`, `coeff_encadrement`, `coeff_GMAO`
-  (`K_PARAMETRES`, calcul dans `k_hours`).
+## Saisie
+
+- Chaque champ écrit dans la même cellule du classeur que dans Excel. Les nombres s'écrivent à la française
+  (`7,5`, `1 234,50`) ; un pourcentage s'écrit `12` ou `12 %`. Une valeur refusée est signalée et n'est pas gardée.
+- Les **valeurs calculées** (totaux, heures, prix) s'affichent mais ne se modifient pas : ce sont les formules du modèle.
+- **Coefficients de maintenance** : le % recommandé (valeur du modèle) est affiché sous chaque champ, avec
+  « rétablir » si vous l'avez changé.
+- **% du CA P2** : la fourchette affichée dépend du type de marché choisi à l'étape Projet : **mono-site 6 à 8 %,
+  multi-site 8 à 10 %**. Une valeur hors fourchette est signalée.
+- **Annuler / Rétablir** (Ctrl+Z / Ctrl+Y, ou les flèches en haut) : l'outil revient à l'étape de la saisie annulée.
+
+Le calcul en direct est fait par le navigateur (HyperFormula). Le fichier exporté est recalculé par Excel ; la page
+Aperçu et export compare les deux et signale toute cellule qui diffère (le fichier fait foi).
+
+## Enregistrer un chiffrage
+
+Les saisies sont enregistrées automatiquement sur le serveur (dossier `chiffrages/`). « Enregistrer » télécharge le
+chiffrage en `.json` (saisies + lignes du matching) ; « Charger » le reprend dans un nouveau chiffrage, sans écraser
+l'ancien. Un chiffrage = un fichier exporté `Base_FDV_<client>_<date>.xlsx`.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `template/Base_FDV_outil.xlsx` | Le modèle : feuilles, formules, styles, listes, prix et coefficients par défaut. Pour changer un calcul ou une valeur par défaut, modifier ce fichier puis redémarrer le serveur |
+| `backend/classeur.py` | Lit le template (cellules, styles, fusions, listes, graphiques) et contrôle les saisies |
+| `backend/fdv_calcul.py` | Écrit les saisies dans une copie du template, fait recalculer par Excel, crée le PDF et la vignette |
+| `backend/excel_com.py` | Pilote Excel sans fenêtre (lancé dans un processus à part, arrêté s'il dépasse 3 minutes) |
+| `backend/fdv_api.py` | Routes `/api/fdv/…` (chiffrages, saisies, mise à jour d'equipements, exports) |
+| `frontend/fdv.html`, `js/app.js`, `css/app.css` | L'application : étapes, formulaires, tableaux, indicateurs en direct |
+| `frontend/js/fdv.js`, `js/moteur.js`, `js/grille.js` | Saisie, enregistrement, annuler ; calcul en direct ; grille de l'aperçu final |
+
+## Limites et points à savoir
+
+- **500 lignes** au maximum par liste (limite des formules du template).
+- **Industrie** et **Data center** sont enregistrés dans Paramètres, mais le template n'exclut que Piscine et
+  Biomasse : ces deux cases ne retirent aucun équipement pour l'instant.
+- Le **% du CA P2** (Paramètres B40) est saisi et exporté, mais pas encore relié au prix de la FDV.
+- HyperFormula 3.5 (licence GPLv3) : libre pour un usage interne ; une diffusion hors de l'entreprise demanderait
+  de vérifier la licence.
+
+## Tests
+
+```
+py -m unittest test_export test_moteur -v
+```
+
+`test_moteur` compare, cellule par cellule, le calcul du navigateur (Edge ou Chrome) et le même classeur recalculé
+par Excel, sur un classeur vide et sur un chiffrage rempli de 500 lignes (environ 13 000 formules).

@@ -1,7 +1,8 @@
-"""Compare le calcul en direct (navigateur, HyperFormula) au même classeur recalculé par LibreOffice.
+"""Compare le calcul en direct (navigateur, HyperFormula) au même classeur recalculé par le tableur du poste
+(Microsoft Excel ; LibreOffice en secours, sur un poste sans Excel).
 
 Lancer, depuis gen_avec_fdv_html :  py -m unittest test_moteur -v
-Il faut LibreOffice et Edge ou Chrome. Toutes les cellules de formule sont comparées (environ 13 000), sauf =NOW().
+Il faut Excel et Edge ou Chrome. Toutes les cellules de formule sont comparées (environ 13 000), sauf =NOW().
 Le chiffrage d'essai est inventé : ses montants ne servent qu'à remplir toutes les branches des formules.
 """
 import os
@@ -59,10 +60,10 @@ def navigateur():
     return next((str(c) for c in candidats if c and Path(c).is_file()), None)
 
 
-def libreoffice():
+def tableur():
     try:
-        return C.trouve_soffice()
-    except C.LibreOfficeAbsent:
+        return C.moteur()[0]
+    except C.TableurAbsent:
         return None
 
 
@@ -121,8 +122,8 @@ def ecart(a, b):
     return a != b
 
 
-@unittest.skipUnless(libreoffice() and navigateur(), "LibreOffice, ou Edge / Chrome, absent")
-class NavigateurContreLibreOffice(unittest.TestCase):
+@unittest.skipUnless(tableur() and navigateur(), "Excel, ou Edge / Chrome, absent")
+class NavigateurContreTableur(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cas, cls.recu = {}, queue.Queue()
@@ -173,9 +174,9 @@ class NavigateurContreLibreOffice(unittest.TestCase):
             for cle, f in formules.items():
                 feuille, _, a = cle.rpartition("!")
                 if "NOW(" not in f and ecart(calcule[cle], valeurs[feuille].get(a)):
-                    ecarts.append((cle, "navigateur", calcule[cle], "LibreOffice", valeurs[feuille].get(a), f[:90]))
+                    ecarts.append((cle, "navigateur", calcule[cle], tableur(), valeurs[feuille].get(a), f[:90]))
             self.assertEqual(ecarts[:15], [], f"{len(ecarts)} écart(s) sur {len(formules)} formules ({nom})")
-        print(f"\n  {len(formules)} formules comparées, 0 écart ; ouverture {r['temps'][0] / 1000:.1f} s, "
+        print(f"\n  {tableur()} : {len(formules)} formules comparées, 0 écart ; ouverture {r['temps'][0] / 1000:.1f} s, "
               f"{r['temps'][1]:.0f} ms par saisie", flush=True)
         return valeurs
 

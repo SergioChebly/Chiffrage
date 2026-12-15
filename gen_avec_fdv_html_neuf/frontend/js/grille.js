@@ -146,6 +146,7 @@ class Grille {
   // ---------------------------------------------------------------- géométrie
   mesure() {
     const f = this.f, z = this.z, masquees = new Set(f.lignes_masquees);
+    this.hote.style.setProperty("--z", Math.min(1, z));  // en-têtes (lettres, numéros) à l'échelle du zoom
     this.xs = [0, 0]; this.ys = [0, 0];  // xs[c] : bord gauche de la colonne c (à partir de 1)
     for (let c = 1; c <= f.colonnes; c++) this.xs[c + 1] = this.xs[c] + Math.round(f.largeurs[c - 1] * z);
     for (let l = 1; l <= f.lignes; l++) {

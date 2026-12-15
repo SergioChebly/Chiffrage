@@ -7,12 +7,12 @@ const PAGES = [  // les 4 étapes du haut
   ["resultats", "resultats.html", "Résultats"],
 ];
 
-// Menu de gauche, commun à toutes les pages : le matching, puis les feuilles de la Base FDV
+// Menu de gauche, commun à toutes les pages : le matching, puis les étapes de la Base FDV
 const NAV = [
   ["Matching", PAGES.map(([, href, label]) => [href, label])],
-  ["Base FDV", [["recapitulatif", "Récapitulatif"], ["fdv", "FDV"], ["info-cdc", "Info CDC"], ["equipements", "equipements"],
-    ["parametres", "Paramètres"], ["hypotheses", "Hypotheses"], ["prestations", "Prestations"], ["analyse", "Analyse"],
-    ["materiel", "Materiel"], ["mode-d-emploi", "Mode d'emploi"], ["exporter", "Exporter"]]
+  ["Base FDV", [["projet", "1. Projet"], ["perimetre", "2. Périmètre technique"], ["parametres", "3. Paramètres"],
+    ["equipements", "4. Équipements"], ["fdv", "5. Taux et marges"], ["reglages", "6. Réglages"],
+    ["recapitulatif", "7. Récapitulatif"], ["exporter", "8. Aperçu et export"], ["aide", "Mode d'emploi"]]
     .map(([cle, label]) => ["fdv.html#" + cle, label])],
 ];
 
@@ -206,7 +206,7 @@ async function continuerVersFdv() {
       try { if (!await majEquipements(r.id, session)) flash("Feuille equipements non mise à jour : vos modifications sont gardées.", "info"); }
       catch (e) { flash(e.message, "warning"); }
     }
-    location.href = "fdv.html#" + (session ? "equipements" : "fdv");
+    location.href = "fdv.html#" + (session ? "equipements" : "projet");
   } catch (e) { fin(); document.querySelector("main").insertAdjacentHTML("afterbegin", message("error", e.messages || [e.message])); }
 }
 

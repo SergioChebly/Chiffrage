@@ -31,7 +31,7 @@ sys.path.insert(0, str(CORE_DIR))
 import services as S  # noqa: E402
 from normalize import normalize  # noqa: E402
 
-from . import export_excel, fdv_api  # noqa: E402
+from backend import export_excel, fdv_api  # noqa: E402
 
 app = FastAPI(title="Chiffrage avec FDV")
 app.add_middleware(GZipMiddleware, minimum_size=20000, compresslevel=4)
@@ -520,8 +520,8 @@ def learn(session_id: str):
 
 # =============================================================== FDV (pages après le matching)
 
-@app.exception_handler(fdv_api.C.LibreOfficeAbsent)
-async def _sans_libreoffice(request: Request, e: Exception):
+@app.exception_handler(fdv_api.C.TableurAbsent)
+async def _sans_tableur(request: Request, e: Exception):
     return _error(503, [str(e)])
 
 

@@ -27,10 +27,6 @@ function render(r) {
     </div>
     <div id="download-errors"></div>`;
 
-  html += `<div class="strip"><p>Suite du chiffrage : cahier des charges, taux, marges et prix de vente.</p>
-      <button type="button" id="vers-fdv">Continuer vers la FDV${icon("right")}</button></div>
-    <div id="fdv-errors"></div>`;
-
   if (k.ajoutes && k.ajoutes.length) {
     html += message("success", `Les coefficients ${k.ajoutes.join(", ")} ont été ajoutés (vides) dans la feuille ` +
       "Parametres de la base. Renseignez leur valeur dans Excel.");
@@ -63,7 +59,6 @@ function render(r) {
   bindPreviewTabs();
   $("#download").addEventListener("click", download);
   $("#learn").addEventListener("click", learn);
-  $("#vers-fdv").addEventListener("click", versFdv);
   const saved = sessionStorage.getItem("learn_" + sid);
   if (saved) renderLearning(JSON.parse(saved));
 }
@@ -193,17 +188,6 @@ async function download(ev) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   } catch (e) { showError(out, e); }
-  finally { done(); }
-}
-
-// Reprend les lignes du matching dans la feuille equipements du chiffrage, puis ouvre la première page FDV
-async function versFdv() {
-  const done = busy("Préparation du chiffrage…");
-  try {
-    const r = await api("/fdv/depuis-session", { method: "POST", body: { session_id: sid } });
-    localStorage.setItem("chiffrage_id", r.id);
-    location.href = "info-cdc.html";
-  } catch (e) { showError($("#fdv-errors"), e); }
   finally { done(); }
 }
 

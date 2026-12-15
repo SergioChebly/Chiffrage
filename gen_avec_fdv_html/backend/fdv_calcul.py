@@ -1,18 +1,24 @@
-"""Écriture des saisies dans une copie du template, recalcul par LibreOffice, lecture des résultats, PDF.
+"""Fichier exporté : saisies écrites dans une copie du template, recalcul par un tableur, PDF et vignette.
 
-Aucune formule du template n'est reprise en Python : LibreOffice calcule, openpyxl écrit et lit.
+Aucune formule du template n'est reprise en Python : le tableur calcule, openpyxl écrit et lit. (Le calcul en direct
+à l'écran est fait par le navigateur, voir frontend/js/moteur.js ; le fichier exporté n'en dépend pas.)
+
+Tableur utilisé (voir moteur()) : Microsoft Excel, piloté sans fenêtre (backend/excel_com.py, Windows + pywin32).
+LibreOffice n'est qu'un secours, s'il est installé et qu'Excel ne l'est pas (poste de développement).
+FDV_TABLEUR=excel ou FDV_TABLEUR=libreoffice impose l'un des deux.
 
 Étapes de recalcule() :
 1. openpyxl écrit les saisies dans une copie du template (valeurs seulement, jamais une cellule de formule) ;
-2. LibreOffice (sans fenêtre) convertit cette copie : toutes les formules sont calculées ;
+2. le tableur ouvre cette copie, recalcule toutes les formules et l'enregistre à part ;
 3. les valeurs calculées sont lues, puis recopiées comme valeurs enregistrées des formules dans la copie de travail.
 Le fichier livré est donc le template d'origine (styles, graphiques, listes, noms) avec ses formules ET leurs
-résultats, et non un fichier réécrit par LibreOffice.
+résultats, et non un fichier réécrit par le tableur.
 """
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import zipfile
@@ -25,48 +31,96 @@ from openpyxl.utils import get_column_letter
 from openpyxl.utils.datetime import to_excel
 from openpyxl.worksheet.properties import PageSetupProperties
 
-from . import fdv_schema as F
+from . import classeur as K
 
-EQUIPEMENTS = "equipements"
-LIGNES_MAX = 500       # les formules du template vont de la ligne 2 à la ligne 501
 DELAI = 180            # secondes
-_lo_lock = threading.Lock()  # un seul LibreOffice à la fois
-
-# Colonnes du matching attendues par le template (A-V, Z, AA). W, X et Y (pilotage, maîtrise, méthode) sont
-# d'anciens coefficients : on laisse leurs formules, qui donnent 0. Les 4 coefficients actuels sont appliqués par
-# la feuille Analyse à partir de Info CDC!C46:C49 : recopier ici leurs heures les compterait deux fois.
-COLONNES_RETIREES = ("W", "X", "Y")
+RACINE = Path(__file__).resolve().parent.parent
+_lo_lock = threading.Lock()  # un seul tableur à la fois
 
 
-class LibreOfficeAbsent(Exception):
+class TableurAbsent(Exception):
     pass
+
+
+LibreOfficeAbsent = TableurAbsent  # ancien nom
 
 
 class RecalculImpossible(Exception):
     pass
 
 
-def colonnes_equipements() -> list:
-    """[(lettre, titre)] des colonnes remplies par le matching."""
-    return [(get_column_letter(i), t) for i, t in enumerate(F.schema()["entetes"], 1)
-            if get_column_letter(i) not in COLONNES_RETIREES]
+# =============================================================== choix du tableur
+
+def excel_disponible() -> bool:
+    """Windows, pywin32 installé et Excel enregistré (clé Excel.Application)."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import win32com.client  # noqa: F401
+        import winreg
+        winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, r"Excel.Application\CLSID"))
+        return True
+    except (ImportError, OSError):
+        return False
 
 
-# =============================================================== LibreOffice
+def moteur() -> tuple:
+    """("excel", None) ou ("libreoffice", chemin de soffice). Sinon TableurAbsent, avec la marche à suivre."""
+    choix = os.environ.get("FDV_TABLEUR", "").strip().lower()
+    if choix != "libreoffice" and excel_disponible():
+        return "excel", None
+    if choix != "excel":
+        soffice = trouve_soffice()
+        if soffice:
+            return "libreoffice", soffice
+    if sys.platform == "win32" and not _pywin32():
+        raise TableurAbsent("Le module pywin32 manque : il permet de piloter Excel. Dans le dossier gen_avec_fdv_html, "
+                            "lancez « py -m pip install -r requirements.txt », puis redémarrez le serveur. "
+                            "Vos saisies sont conservées.")
+    raise TableurAbsent("Microsoft Excel est introuvable sur ce poste : il calcule le fichier exporté et produit le "
+                        "PDF. Installez Excel (ou ouvrez-le une fois pour terminer son installation), puis redémarrez "
+                        "le serveur. Vos saisies sont conservées.")
 
-def trouve_soffice() -> str:
+
+def _pywin32() -> bool:
+    try:
+        import win32com.client  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def trouve_soffice():
+    """Chemin de LibreOffice (secours), ou None."""
     candidats = [os.environ.get("SOFFICE_PATH"), shutil.which("soffice"), shutil.which("libreoffice")]
     for var in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
         if os.environ.get(var):
             candidats += [Path(os.environ[var], *p, "program", "soffice.exe")
                           for p in (("LibreOffice",), ("Programs", "LibreOffice"))]
     candidats.append("/Applications/LibreOffice.app/Contents/MacOS/soffice")
-    for c in candidats:
-        if c and Path(c).is_file():
-            return str(c)
-    raise LibreOfficeAbsent("LibreOffice est introuvable : il calcule le fichier Excel et produit le PDF. Installez-le "
-                            "(libreoffice.org), ou indiquez le chemin de soffice.exe dans la variable SOFFICE_PATH, "
-                            "puis redémarrez le serveur. Vos saisies sont conservées.")
+    return next((str(c) for c in candidats if c and Path(c).is_file()), None)
+
+
+def _excel(source: Path, fmt: str, sortie: Path) -> Path:
+    """Excel dans un processus à part (backend/excel_com.py), arrêté avec son EXCEL.EXE s'il dépasse DELAI."""
+    sortie.mkdir(exist_ok=True)
+    res = sortie / f"{source.stem}.{fmt}"
+    fichier_pid = sortie / f"{source.stem}.{fmt}.pid"
+    cmd = [sys.executable, "-m", "backend.excel_com", fmt, str(source), str(res), str(fichier_pid)]
+    try:
+        r = subprocess.run(cmd, cwd=RACINE, capture_output=True, timeout=DELAI, stdin=subprocess.DEVNULL,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        if fichier_pid.exists():  # arrête l'Excel invisible resté bloqué (jamais celui de l'utilisateur)
+            subprocess.run(["taskkill", "/F", "/PID", fichier_pid.read_text().strip()], capture_output=True,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        raise RecalculImpossible(f"Excel n'a pas répondu en {DELAI} secondes. Réessayez.") from None
+    if r.returncode or not res.exists():
+        detail = (r.stderr or r.stdout).decode("utf-8", "replace").strip()[-300:]
+        if fmt == "pdf" and ("printer" in detail.lower() or "imprimante" in detail.lower()):
+            detail += " (Excel a besoin d'une imprimante par défaut pour créer un PDF : choisissez « Microsoft Print to PDF ».)"
+        raise RecalculImpossible(f"Excel n'a pas pu traiter le fichier. {detail}")
+    return res
 
 
 # Recalcul complet à l'ouverture d'un .xlsx (réglage « Toujours recalculer »), dans un profil réservé à l'outil.
@@ -78,22 +132,29 @@ _REGLAGES = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 def _convertit(source: Path, fmt: str, sortie: Path) -> Path:
-    """soffice --headless --convert-to. Profil séparé : fonctionne même si LibreOffice est ouvert à l'écran."""
-    exe = trouve_soffice()
+    """source recalculée, enregistrée en fmt ("xlsx" ou "pdf") dans sortie, par Excel (ou LibreOffice en secours)."""
+    nom, exe = moteur()
     with _lo_lock:
-        profil = Path(tempfile.gettempdir()) / "gen_avec_fdv_libreoffice"
-        reglages = profil / "user" / "registrymodifications.xcu"
-        if not reglages.exists():
-            reglages.parent.mkdir(parents=True, exist_ok=True)
-            reglages.write_text(_REGLAGES, encoding="utf-8")
-        sortie.mkdir(exist_ok=True)
-        cmd = [exe, f"-env:UserInstallation={profil.as_uri()}", "--headless", "--norestore", "--nologo",
-               "--convert-to", fmt, "--outdir", str(sortie), str(source)]
-        try:
-            r = subprocess.run(cmd, capture_output=True, timeout=DELAI, stdin=subprocess.DEVNULL,
-                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        except subprocess.TimeoutExpired:
-            raise RecalculImpossible(f"LibreOffice n'a pas répondu en {DELAI} secondes. Réessayez.") from None
+        if nom == "excel":
+            return _excel(source, fmt, sortie)
+        return _libreoffice(exe, source, fmt, sortie)
+
+
+def _libreoffice(exe: str, source: Path, fmt: str, sortie: Path) -> Path:
+    """Secours : soffice --headless --convert-to, dans un profil séparé (marche même si LibreOffice est ouvert)."""
+    profil = Path(tempfile.gettempdir()) / "gen_avec_fdv_libreoffice"
+    reglages = profil / "user" / "registrymodifications.xcu"
+    if not reglages.exists():
+        reglages.parent.mkdir(parents=True, exist_ok=True)
+        reglages.write_text(_REGLAGES, encoding="utf-8")
+    sortie.mkdir(exist_ok=True)
+    cmd = [exe, f"-env:UserInstallation={profil.as_uri()}", "--headless", "--norestore", "--nologo",
+           "--convert-to", fmt, "--outdir", str(sortie), str(source)]
+    try:
+        r = subprocess.run(cmd, capture_output=True, timeout=DELAI, stdin=subprocess.DEVNULL,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        raise RecalculImpossible(f"LibreOffice n'a pas répondu en {DELAI} secondes. Réessayez.") from None
     res = sortie / f"{source.stem}.{fmt}"
     if not res.exists():
         detail = (r.stderr or r.stdout).decode("utf-8", "replace").strip()[-300:]
@@ -103,51 +164,27 @@ def _convertit(source: Path, fmt: str, sortie: Path) -> Path:
 
 # =============================================================== écriture des saisies
 
-def _ecrit(ws, cell, v):
+def _ecrit(ws, cell, v, formule=False):
     c = ws[cell]
     c.value = v
-    if isinstance(v, str):
+    if isinstance(v, str) and not formule:
         c.data_type = "s"  # un texte qui commence par « = » (fichier client) reste un texte
 
 
-def remplit(entrees: dict, lignes: list, destination: Path):
-    """Copie du template avec les saisies. lignes : valeurs dans l'ordre de colonnes_equipements()."""
-    if len(lignes) > LIGNES_MAX:
-        raise ValueError(f"La liste a {len(lignes)} lignes : le template en calcule {LIGNES_MAX} au maximum.")
-    sch = F.schema()
-    wb = load_workbook(F.TEMPLATE)
-    for key, f in sch["fields"].items():
-        v = entrees.get(key, f["default"])
-        if f["kind"] == "prestations" or key == F.MARCHE or v == f["default"]:
-            continue  # valeur du template gardée telle quelle
-        sheet, cell = key.rsplit("!", 1)
-        _ecrit(wb[sheet], cell, date.fromisoformat(v) if f["kind"] == "date" and v else v)
-
-    marche = entrees.get(F.MARCHE)
-    if marche != sch["fields"][F.MARCHE]["default"]:
-        _ecrit(wb["FDV"], "F4", "X" if marche == "mono" else None)
-        _ecrit(wb["FDV"], "F5", "X" if marche == "multi" else None)
-
-    # Choix masqués à l'écran : neutralisés dans le fichier (mais gardés dans les saisies)
-    ws = wb["Paramètres"]
-    if entrees.get("Paramètres!B15") != "Oui":
-        for r in range(17, 38):
-            ws[f"B{r}"] = "Non"
-    if entrees.get("Paramètres!B39") != "Oui":
-        ws["B40"] = None
-
-    ws = wb["Prestations"]
-    prestations = entrees.get(F.PRESTATIONS) or []
-    for r in range(2, max(ws.max_row, len(prestations) + 1) + 1):
-        ligne = prestations[r - 2] if r - 2 < len(prestations) else {}
-        for c, nom in zip("ABCDEFGH", F.PRESTATIONS_COLS):
-            _ecrit(ws, f"{c}{r}", ligne.get(nom))
-
-    ws = wb[EQUIPEMENTS]
-    for i, (col, titre) in enumerate(colonnes_equipements()):
-        _ecrit(ws, f"{col}1", titre)
+def remplit(cellules: dict, lignes: list, destination: Path):
+    """Copie du template avec les saisies.
+    lignes   : lignes du matching, valeurs dans l'ordre de classeur.colonnes_import() ;
+    cellules : {"FDV!J12": 45}, les cellules modifiées dans les pages (elles passent après le matching)."""
+    if len(lignes) > K.LIGNES_MAX:
+        raise ValueError(f"La liste a {len(lignes)} lignes : le template en calcule {K.LIGNES_MAX} au maximum.")
+    wb = load_workbook(K.TEMPLATE)
+    ws = wb[K.EQUIPEMENTS]
+    for i, (col, _) in enumerate(K.colonnes_import()):
         for r, ligne in enumerate(lignes, 2):
             _ecrit(ws, f"{col}{r}", ligne[i])
+    for cle, v in cellules.items():
+        nom, adresse, ligne, col = K.decoupe(cle)
+        _ecrit(wb[nom], adresse, v, K.case_niveau(nom, ligne, col) and v == K.formule_niveau(col))
     wb.calculation.fullCalcOnLoad = True
     wb.save(destination)
     wb.close()
@@ -193,29 +230,23 @@ def _injecte(fichier: Path, valeurs):
 # =============================================================== recalcul et PDF
 
 def _json(v):
-    if isinstance(v, (datetime, date, time)):
-        return v.isoformat()
-    return v
+    return to_excel(v) if isinstance(v, (datetime, date, time)) else v
 
 
-def recalcule(entrees: dict, lignes: list, destination: Path) -> dict:
-    """Écrit destination (.xlsx rempli et calculé) et renvoie les valeurs :
-    {"cellules": {"FDV!M75": …}, "equipements": [[lot, chiffré, préventif], …]}."""
+def recalcule(cellules: dict, lignes: list, destination: Path) -> dict:
+    """Écrit destination (.xlsx rempli et calculé) et renvoie toutes ses valeurs : {feuille: {adresse: valeur}}.
+    Elles sont lues dans la copie calculée par le tableur (Excel) : c'est ce que le fichier contient."""
     with tempfile.TemporaryDirectory() as d:
         travail = Path(d) / "travail.xlsx"
-        remplit(entrees, lignes, travail)
+        remplit(cellules, lignes, travail)
         wb = load_workbook(_convertit(travail, "xlsx", Path(d) / "calcul"), data_only=True)
-        cellules = {}
-        for key in F.schema()["calc"]:
-            sheet, cell = key.rsplit("!", 1)
-            cellules[key] = _json(wb[sheet][cell].value)
-        ws = wb[EQUIPEMENTS]
-        equip = [[_json(ws[f"{c}{r}"].value) for c in ("AD", "AF", "AU")] for r in range(2, len(lignes) + 2)]
+        valeurs = {ws.title: {c.coordinate: _json(c.value) for ligne in ws.iter_rows() for c in ligne
+                              if c.value not in (None, "")} for ws in wb}
         _injecte(travail, wb)
         wb.close()
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(travail, destination)
-    return {"cellules": cellules, "equipements": equip, "lignes": lignes}
+    return valeurs
 
 
 def pdf(classeur: Path, destination: Path):
@@ -228,7 +259,7 @@ def pdf(classeur: Path, destination: Path):
                 ws.sheet_state = "hidden"
                 ws.print_area = None
         wb.active = wb.sheetnames.index("FDV")
-        zones = {"FDV": ("A2:M85", "portrait"), "Récapitulatif": ("A1:U60", "landscape")}
+        zones = {"FDV": ("A2:N85", "portrait"), "Récapitulatif": ("A1:U58", "landscape")}
         for nom, (zone, sens) in zones.items():
             ws = wb[nom]
             ws.print_area = zone
@@ -245,3 +276,13 @@ def pdf(classeur: Path, destination: Path):
         wb.save(source)
         wb.close()
         shutil.copyfile(_convertit(source, "pdf", Path(d) / "pdf"), destination)
+
+
+def vignette(fichier_pdf: Path, destination: Path):
+    """Image PNG de la première page du PDF (pypdfium2 : ni Excel ni LibreOffice)."""
+    import pypdfium2 as pdfium
+    doc = pdfium.PdfDocument(str(fichier_pdf))
+    try:
+        doc[0].render(scale=1.5).to_pil().save(destination, "PNG")
+    finally:
+        doc.close()

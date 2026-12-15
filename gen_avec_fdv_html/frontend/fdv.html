@@ -3,21 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FDV · Chiffrage</title>
+  <title>Base FDV</title>
+  <link rel="icon" href="data:,">
   <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fdv.css">
+  <link rel="stylesheet" href="css/app.css">
 </head>
-<body data-page="fdv">
-<main class="wide">
-  <div id="bar"></div>
-  <div id="messages"></div>
-  <div class="page-head">
-    <h1>FDV</h1>
-    <p class="help">Saisissez les taux horaires, les quantités, les montants et les marges ; les totaux sont calculés.</p>
+<body class="page-fdv page-app">
+<main>
+  <div class="fdv-bar">
+    <label class="choix-chiffrage"><span class="sr-only">Chiffrage</span><select id="chiffrage"></select></label>
+    <button type="button" id="nouveau" class="small-btn">Nouveau</button>
+    <button type="button" id="enregistrer" class="small-btn" title="Télécharge ce chiffrage dans un fichier .json">Enregistrer</button>
+    <button type="button" id="charger" class="small-btn" title="Reprend un chiffrage enregistré en .json">Charger</button>
+    <input type="file" id="fichier" accept=".json,application/json" hidden>
+    <span class="espace"></span>
+    <button type="button" id="annuler" class="ghost outil" title="Annuler (Ctrl+Z)" aria-label="Annuler"></button>
+    <button type="button" id="refaire" class="ghost outil" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"></button>
+    <span id="statut" class="etat" role="status"></span>
+    <button type="button" id="maj" class="small-btn" hidden>Mettre à jour equipements</button>
   </div>
-  <div id="page"></div>
+  <div id="messages"></div>
+
+  <div class="app">
+    <div class="app-centre">
+      <nav class="etapes" id="etapes" aria-label="Étapes"></nav>
+      <div class="tete-etape" id="tete-etape"></div>
+      <div id="vue-app" class="vue-app"></div>
+      <section id="vue-export" hidden>
+        <div class="page-head"><h1>Aperçu et export</h1>
+          <p class="page-sub">Vérifiez l'aperçu du fichier final, puis téléchargez-le.</p></div>
+        <div id="export"></div>
+      </section>
+      <nav class="nav-bas" id="nav-bas" aria-label="Étape précédente ou suivante"></nav>
+    </div>
+    <aside class="kpis" id="kpis" aria-label="Indicateurs en direct"></aside>
+  </div>
+  <div id="avis" role="status" aria-live="polite"></div>
 </main>
+<script src="vendor/hyperformula.full.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
 <script src="js/common.js"></script>
+<script src="js/format.js"></script>
+<script src="js/moteur.js"></script>
+<script src="js/grille.js"></script>
+<script>$("#annuler").innerHTML = icon("undo"); $("#refaire").innerHTML = icon("redo");</script>
+<script src="js/app.js"></script>
 <script src="js/fdv.js"></script>
 </body>
 </html>

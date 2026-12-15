@@ -3,7 +3,7 @@
 Fichiers, dans chiffrages/ :
 - <id>.json        les saisies et les lignes du matching (c'est aussi le fichier « Enregistrer » ) ;
 - <id>.calcul.json les valeurs du dernier fichier exporté, avec l'empreinte des saisies correspondantes ;
-- <id>.xlsx .pdf .png  le dernier fichier calculé par LibreOffice, son PDF et la vignette.
+- <id>.xlsx .pdf .png  le dernier fichier calculé par Excel, son PDF et la vignette.
 """
 import hashlib
 import json
@@ -21,11 +21,8 @@ from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-
 from backend import classeur as K
 from backend import fdv_calcul as C
-
-
 
 DOSSIER = Path(__file__).resolve().parent.parent / "chiffrages"
 FORMAT, VERSION = "chiffrage-fdv", 2
@@ -197,7 +194,7 @@ def creer_router(S, lock, jsonable, k_de_session) -> APIRouter:
                 "avertissement": avertissement}
 
     def calcule(cid) -> tuple:
-        """(chiffrage, dernier calcul), recalculé par LibreOffice seulement si les saisies ont changé."""
+        """(chiffrage, dernier calcul), recalculé par Excel seulement si les saisies ont changé."""
         with calculs:
             ch, p = _charge(cid), _chemin(cid, ".calcul.json")
             empreinte = _empreinte(ch)
@@ -222,6 +219,12 @@ def creer_router(S, lock, jsonable, k_de_session) -> APIRouter:
     @r.get("/modele")
     def modele():
         return K.modele()
+
+    @r.get("/types-equipements")
+    def types_equipements():
+        """Type de chaque équipement de la base (Base, Industrie, Piscine, Biomasse…) : sert aux suggestions."""
+        with lock:
+            return jsonable(S.base_data()["types_par_id"])
 
     @r.get("")
     def chiffrages():
@@ -341,7 +344,7 @@ def creer_router(S, lock, jsonable, k_de_session) -> APIRouter:
 
     @r.post("/{cid}/recalculer")
     def recalculer(cid: str):
-        """Fichier final calculé par LibreOffice : ses valeurs, pour l'aperçu et la comparaison."""
+        """Fichier final calculé par Excel : ses valeurs, pour l'aperçu et la comparaison."""
         ch, calc = calcule(cid)
         return {"valeurs": calc["valeurs"], "excel": _nom_fichier(ch, "Base_FDV", "xlsx"),
                 "pdf": _nom_fichier(ch, "FDV", "pdf")}

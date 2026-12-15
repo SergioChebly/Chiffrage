@@ -148,8 +148,12 @@ function applique(changements) {
     E.aEnregistrer[cle] = v;
   }
   E.moteur.ecrit(changements);
-  if (E.grille) { E.grille.rafraichit(); montreCellule(); }
-  if ("FDV!C6" in changements) document.title = titre();
+  if (E.grille) { E.grille.rafraichit(); montreCellule(); } else if (typeof rafraichitApp === "function") rafraichitApp();
+  if ("FDV!C6" in changements) {  // le nom du client : titre de l'onglet et liste des chiffrages
+    document.title = titre();
+    const o = $("#chiffrage").selectedOptions[0];
+    if (o) o.textContent = o.textContent.replace(/^.*? – /, `${contenu("FDV!C6") || "Sans nom"} – `);
+  }
   programme();
   montreBoutons();
 }
@@ -157,9 +161,11 @@ function rejoue(de, vers, sens) {
   const x = de.pop();
   if (!x) return;
   vers.push(x);
-  if (x.feuille !== E.feuille) location.hash = feuille(x.feuille).cle, ouvreFeuille(x.feuille);
+  if (x.vue && x.vue !== E.vue) {  // retour à l'étape (et à l'onglet) où la saisie a été faite
+    E.onglet = x.onglet || E.onglet;
+    history.replaceState(null, "", "#" + x.vue); ouvreEtape(x.vue);
+  }
   applique(x[sens]);
-  E.grille.place(x.l, x.c);
 }
 const annule = () => rejoue(E.annuler, E.refaire, "avant");
 const refait = () => rejoue(E.refaire, E.annuler, "apres");
@@ -330,11 +336,10 @@ async function ouvreExport() {
   if (E.grille) { E.grille.ferme(); E.grille = null; }
   fermeExport();
   E.feuille = null;
-  $("#vue-feuille").hidden = true;
   const vue = $("#vue-export"), page = $("#export"), moi = ++demande;
   vue.hidden = false;
   document.title = titre(); marqueNav("exporter");
-  page.innerHTML = `<div class="attente"><span class="spinner"></span>LibreOffice calcule le fichier (10 à 30 secondes)…</div>`;
+  page.innerHTML = `<div class="attente"><span class="spinner"></span>Excel calcule le fichier (10 à 30 secondes)…</div>`;
   try {
     if (!await enregistre()) { page.innerHTML = message("error", "Les dernières saisies ne sont pas enregistrées : réessayez dans un instant."); return; }
     const r = await api(`/fdv/${E.ch.id}/recalculer`, { method: "POST" });
@@ -365,7 +370,7 @@ function montreExport(page, r, moi) {
     </section>
     <p class="caption">Exclus : non pris en compte, sans équipement choisi, ou Piscine / Biomasse à « Non » dans Paramètres.</p>
     ${ecarts.length
-      ? msgBox("warning", `<b>${ecarts.length} cellule(s) diffèrent entre l'écran et le fichier.</b> Le fichier fait foi (LibreOffice) ;
+      ? msgBox("warning", `<b>${ecarts.length} cellule(s) diffèrent entre l'écran et le fichier.</b> Le fichier fait foi (calculé par Excel) ;
           vérifiez ces cellules avant l'envoi.<details><summary>Voir les cellules</summary>${dataTable(["Feuille", "Cellule", "À l'écran", "Dans le fichier"],
           ecarts.slice(0, 200).map(e => [e.feuille, e.cellule, court(e.navigateur), court(e.fichier)]))}</details>`)
       : message("success", `Le fichier donne les mêmes résultats que l'écran (${formate(total, "#,##0")} formules comparées).`)}
@@ -429,9 +434,6 @@ function montreExport(page, r, moi) {
   $("#annuler").addEventListener("click", () => { annule(); });
   $("#refaire").addEventListener("click", () => { refait(); });
   $("#maj").addEventListener("click", metAJour);
-  $("#zoom-moins").addEventListener("click", () => regleZoom(E.grille.z - .1));
-  $("#zoom-plus").addEventListener("click", () => regleZoom(E.grille.z + .1));
-  $("#zoom").addEventListener("click", () => { localStorage.removeItem(cleZoom(E.feuille)); regleZoom(zoomAjuste(feuille(E.feuille)), false); });
   $("#chiffrage").addEventListener("change", e => ouvreChiffrage(e.target.value, E.sessions[e.target.value]));
   $("#nouveau").addEventListener("click", async () => {
     try { ouvreChiffrage((await api("/fdv/nouveau", { method: "POST" })).id, null); } catch (e) { showError(messages, e); }
@@ -450,30 +452,19 @@ function montreExport(page, r, moi) {
       ouvreChiffrage(r.id, r.session_id);
     } catch (err) { showError(messages, err); }
   });
-  const barre = $("#formule");
-  barre.addEventListener("keydown", e => {
-    const g = E.grille;
-    if (e.key === "Enter" || e.key === "Tab") {
-      e.preventDefault();
-      if (!barre.readOnly) ecrit([[g.a.l, g.a.c, barre.value, true]]);
-      g.prendsFocus(); g.bouge(e.key === "Enter" ? 1 : 0, e.key === "Tab" ? 1 : 0);
-    } else if (e.key === "Escape") { montreCellule(); g.prendsFocus(); }
-  });
-  barre.addEventListener("change", () => {  // clic ailleurs après une saisie dans la barre
-    const g = E.grille;
-    if (g && !barre.readOnly && barre.value !== edition(g.a.l, g.a.c)) ecrit([[g.a.l, g.a.c, barre.value, true]]);
-  });
-  document.addEventListener("keydown", e => {  // Ctrl+Z même si la grille n'a pas le clavier
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !E.grille) return;
+  document.addEventListener("keydown", e => {  // Ctrl+Z / Ctrl+Y hors des champs de saisie
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
     if (k === "z") { e.preventDefault(); e.shiftKey ? refait() : annule(); } else if (k === "y") { e.preventDefault(); refait(); }
   });
+  brancheFormulaires($("#vue-app"));
+  brancheSuggestions($("#vue-app"));
   document.addEventListener("visibilitychange", async () => {  // au retour d'un autre onglet : le matching a-t-il avancé ?
     if (document.hidden || !E.ch.session_id) return;
     try { E.ch.matching_modifie = (await api("/fdv/" + E.ch.id)).matching_modifie; montreBoutons(); } catch (e) { /* rien */ }
   });
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", routeApp);
   montreBoutons();
   statut("Enregistré");
-  route();
+  routeApp();
 })();

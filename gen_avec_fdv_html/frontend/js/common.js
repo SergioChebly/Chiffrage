@@ -7,13 +7,13 @@ const PAGES = [  // les 4 étapes du haut
   ["resultats", "resultats.html", "Résultats"],
 ];
 
-const NAV = [  // menu de gauche, dans l'ordre du chiffrage
-  ["Chiffrage", [["matching", "index.html", "Matching"], ["info_cdc", "info-cdc.html", "Info CDC"],
-    ["parametres", "parametres.html", "Paramètres"], ["equipements", "equipements.html", "equipements"],
-    ["analyse", "analyse.html", "Analyse"], ["fdv", "fdv.html", "FDV"],
-    ["recapitulatif", "recapitulatif.html", "Récapitulatif"]]],
-  ["Config", [["hypotheses", "hypotheses.html", "Hypotheses"], ["prestations", "prestations.html", "Prestations"],
-    ["materiel", "materiel.html", "Materiel"]]],
+// Menu de gauche, commun à toutes les pages : le matching, puis les étapes de la Base FDV
+const NAV = [
+  ["Matching", PAGES.map(([, href, label]) => [href, label])],
+  ["Base FDV", [["projet", "1. Projet"], ["perimetre", "2. Périmètre technique"], ["parametres", "3. Paramètres"],
+    ["equipements", "4. Équipements"], ["fdv", "5. Taux et marges"], ["reglages", "6. Réglages"],
+    ["recapitulatif", "7. Récapitulatif"], ["exporter", "8. Aperçu et export"], ["aide", "Mode d'emploi"]]
+    .map(([cle, label]) => ["fdv.html#" + cle, label])],
 ];
 
 // Icônes (traits fins, couleur du texte)
@@ -33,6 +33,10 @@ const ICON_PATHS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   learn: '<path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
 };
@@ -91,7 +95,6 @@ function getSessionId() { return localStorage.getItem("session_id") || ""; }
 function selectSession(id) {
   localStorage.setItem("session_id", id || "");
   localStorage.removeItem("pos_" + id);
-  localStorage.removeItem("chiffrage_id");  // les pages FDV suivent la liste choisie
 }
 
 // ------------------------------------------------------------------ petits outils d'affichage
@@ -163,14 +166,57 @@ function busy(text) {
   return () => o.remove();
 }
 
+// Question avec deux boutons ; renvoie true si l'utilisateur accepte
+function confirme(titre, texte, oui, non = "Annuler") {
+  return new Promise(fin => {
+    const d = el(`<dialog class="question"><h2>${esc(titre)}</h2><p>${esc(texte)}</p>
+      <form method="dialog" class="buttons"><button value="non">${esc(non)}</button><button value="oui" class="primary">${esc(oui)}</button></form></dialog>`);
+    document.body.append(d);
+    d.addEventListener("close", () => { fin(d.returnValue === "oui"); d.remove(); });
+    d.showModal();
+  });
+}
+
+// ------------------------------------------------------------------ du matching à la Base FDV
+// Réécrit les colonnes d'import d'equipements. Si l'utilisateur y a modifié des cellules, il est prévenu et peut
+// annuler (renvoie false).
+async function majEquipements(id, session) {
+  const url = `/fdv/${id}/equipements`;
+  const r = await api(url, { method: "POST", body: { session_id: session } });
+  if (!r.a_confirmer) return true;
+  const n = r.a_confirmer.length, exemples = r.a_confirmer.slice(0, 8).map(c => c.split("!")[1]).join(", ");
+  if (!await confirme("Remplacer vos modifications ?", `Vous avez modifié ${n} cellule${n > 1 ? "s" : ""} dans les colonnes d'import de la ` +
+    `feuille equipements (${exemples}${n > 8 ? "…" : ""}). La mise à jour les remplacera par l'état actuel du matching.`,
+    "Remplacer", "Garder mes modifications")) return false;
+  await api(url, { method: "POST", body: { session_id: session, remplacer: true } });
+  return true;
+}
+async function continuerVersFdv() {
+  const session = getSessionId() || null;
+  const fin = busy("Préparation de la Base FDV…");
+  try {
+    const corps = { session_id: session, chiffrage_id: localStorage.getItem("chiffrage_id") || null, continuer: true };
+    let r = await api("/fdv/ouvrir", { method: "POST", body: corps });
+    if (r.rattacher && !await confirme("Rattacher la liste ?", "Le chiffrage en cours contient déjà des saisies, mais aucune liste " +
+      "d'équipements. Voulez-vous y ajouter cette liste, ou commencer un nouveau chiffrage ?", "Ajouter à ce chiffrage", "Nouveau chiffrage")) {
+      r = await api("/fdv/ouvrir", { method: "POST", body: { ...corps, chiffrage_id: null } });
+    }
+    localStorage.setItem("chiffrage_id", r.id);
+    if (session) {
+      try { if (!await majEquipements(r.id, session)) flash("Feuille equipements non mise à jour : vos modifications sont gardées.", "info"); }
+      catch (e) { flash(e.message, "warning"); }
+    }
+    location.href = "fdv.html#" + (session ? "equipements" : "projet");
+  } catch (e) { fin(); document.querySelector("main").insertAdjacentHTML("afterbegin", message("error", e.messages || [e.message])); }
+}
+
 // ------------------------------------------------------------------ barre du haut
-// fdv : page après le matching (sans les étapes du matching ni la liste en cours dans la barre du haut)
+// fdv : page de la Base FDV (sans les étapes ni la liste en cours dans la barre du haut)
 async function setupPage(active, title, { fdv = false } = {}) {
   document.title = `${title} · Chiffrage`;
-  const section = fdv ? active : "matching";
   document.body.prepend(el(`<nav class="side" aria-label="Pages">${NAV.map(([nom, pages]) =>
-    `<div class="side-title">${nom}</div>` + pages.map(([k, href, label]) =>
-      `<a href="${href}" ${k === section ? 'aria-current="page"' : ""}>${label}</a>`).join("")).join("")}</nav>`));
+    `<div class="side-title">${nom}</div>` + pages.map(([href, label]) =>
+      `<a href="${href}" ${href === active + ".html" && !fdv ? 'aria-current="page"' : ""}>${esc(label)}</a>`).join("")).join("")}</nav>`));
   const idx = PAGES.findIndex(([k]) => k === active);
   const steps = PAGES.map(([k, href, label], i) => {
     const state = i === idx ? "current" : (idx >= 0 && i < idx ? "done" : "");
@@ -188,11 +234,13 @@ async function setupPage(active, title, { fdv = false } = {}) {
         </div>
         <button type="button" class="theme-toggle" id="theme-toggle">${icon("sun", "sun")}${icon("moon", "moon")}</button>
       </div>
-      ${fdv ? "" : `<nav class="stepper-wrap" aria-label="Étapes"><ol class="stepper">${steps}</ol></nav>`}
+      ${fdv ? "" : `<nav class="stepper-wrap" aria-label="Étapes"><ol class="stepper">${steps}</ol>
+        <button type="button" class="small-btn vers-fdv" id="vers-fdv">Continuer vers la FDV${icon("right")}</button></nav>`}
     </header>`);
   document.body.prepend(bar);
   setupThemeToggle($("#theme-toggle", bar));
   if (fdv) { $(".who", bar).remove(); return; }
+  $("#vers-fdv", bar).addEventListener("click", continuerVersFdv);
   const nameInput = $("#user-name", bar);
   nameInput.value = getUser();
   nameInput.addEventListener("input", () => setUser(nameInput.value));

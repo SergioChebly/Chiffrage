@@ -3,6 +3,7 @@
 Suite de gen_sans_fdv_html : le matching est repris tel quel, les pages FDV sont dans fdv_api.py.
 Lancement, depuis le dossier gen_avec_fdv_html :  py -m uvicorn backend.main:app --port 8001
 puis ouvrir http://127.0.0.1:8001
+
 """
 import math
 import sys
@@ -17,6 +18,7 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -32,6 +34,7 @@ from normalize import normalize  # noqa: E402
 from . import export_excel, fdv_api  # noqa: E402
 
 app = FastAPI(title="Chiffrage avec FDV")
+app.add_middleware(GZipMiddleware, minimum_size=20000, compresslevel=4)
 
 # Les services lisent et réécrivent des fichiers (sessions, base) : un appel à la fois,
 # comme une page Streamlit qui s'exécute de haut en bas.
@@ -517,8 +520,8 @@ def learn(session_id: str):
 
 # =============================================================== FDV (pages après le matching)
 
-@app.exception_handler(fdv_api.C.LibreOfficeAbsent)
-async def _sans_libreoffice(request: Request, e: Exception):
+@app.exception_handler(fdv_api.C.TableurAbsent)
+async def _sans_tableur(request: Request, e: Exception):
     return _error(503, [str(e)])
 
 

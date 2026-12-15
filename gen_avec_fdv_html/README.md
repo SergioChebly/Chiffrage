@@ -1,54 +1,105 @@
 # Chiffrage avec FDV – version web
 
-Suite de `gen_sans_fdv_html` : d'abord le matching des équipements, puis la fiche de vente (FDV), dans la même
-application. Elle produit le fichier Excel calculé et un PDF (FDV + Récapitulatif).
+Suite de `gen_sans_fdv_html` : la même application de matching (Importer → Valider → Nouveaux → Résultats),
+puis la **Base FDV** en application : des étapes guidées avec formulaires, boutons et tableaux éditables, et les
+indicateurs (prix de vente, dépenses, heures, effectif) qui se recalculent en direct. À la fin, un aperçu du fichier
+Excel tel qu'il sera exporté, puis le téléchargement de l'Excel calculé et d'un PDF (FDV + Récapitulatif).
 
 ## Installation (une seule fois)
 
-1. `py -m pip install -r requirements.txt`
-2. Installer **LibreOffice** (libreoffice.org ou `winget install TheDocumentFoundation.LibreOffice`). Il calcule le
-   fichier Excel et crée le PDF. S'il n'est pas dans `C:\Program Files\LibreOffice`, indiquer le chemin de
-   `soffice.exe` dans la variable d'environnement `SOFFICE_PATH`.
+```
+py -m pip install -r requirements.txt
+```
 
-Les dossiers `gen_sans_fdv` et `gen_sans_fdv_html` doivent rester à côté de celui-ci : le moteur, les listes en cours
-(`gen_sans_fdv/sessions`) et la base (`gen_sans_fdv_html/gamme_v4.xlsx`) sont partagés avec l'outil sans FDV.
+**Microsoft Excel** doit être installé sur le poste : il calcule le fichier exporté et produit le PDF. Le serveur le
+pilote sans fenêtre, dans une instance à part (vos classeurs ouverts ne sont pas touchés). Rien d'autre à installer.
+Pour le PDF, Excel a besoin d'une imprimante par défaut (« Microsoft Print to PDF » suffit).
+
+Les dossiers `gen_sans_fdv` et `gen_sans_fdv_html` doivent rester à côté de celui-ci : le moteur de matching,
+les listes en cours (`gen_sans_fdv/sessions`) et la base (`gen_sans_fdv_html/gamme_v4.xlsx`) sont partagés.
 
 ## Démarrage
 
-Depuis le dossier `gen_avec_fdv_html` :
+Depuis ce dossier :
 
 ```
 py -m uvicorn backend.main:app --port 8001
 ```
 
-Puis ouvrir **http://127.0.0.1:8001**. Pour arrêter : `Ctrl+C`.
+Puis ouvrir **http://127.0.0.1:8001**. Pour arrêter : `Ctrl+C`. (L'outil sans FDV tourne sur le port 8000 :
+les deux peuvent être lancés en même temps.)
 
 ## Parcours
 
-1. **Matching** : Importer → Valider → Nouveaux → Résultats, puis « Continuer vers la FDV ».
-2. **Info CDC**, **Paramètres** : saisies. **equipements**, **Analyse** : lecture seule.
-3. **FDV** : taux horaires, quantités, montants, marges. **Récapitulatif** : synthèse et graphiques.
-4. **Config** : Hypotheses, Prestations, Materiel. Ces valeurs ne changent que le chiffrage en cours.
+1. **Matching** : comme dans l'outil sans FDV. « Continuer vers la FDV » est disponible à chaque étape :
+   **le matching n'a pas besoin d'être fini**. Les lignes pas encore validées arrivent avec la décision « Non validé »
+   et ne sont pas chiffrées.
+2. **Base FDV**, en 8 étapes (menu de gauche ou barre d'étapes ; « Suivant » / « Précédent » en bas de page, et on
+   peut aller directement à n'importe quelle étape) :
 
-Les saisies sont enregistrées automatiquement. « Recalculer » met à jour les valeurs calculées (10 à 30 secondes) ; les
-exports recalculent d'eux-mêmes si besoin. « Enregistrer le chiffrage » télécharge un fichier `.json` (saisies et lignes
-du matching) ; « Charger un chiffrage » le reprend dans un nouveau chiffrage, sans écraser l'ancien.
+| Étape | Contenu |
+|---|---|
+| 1. Projet | Client, affaire, type de marché (mono / multi-site), contrat, bâtiment |
+| 2. Périmètre technique | Niveaux 1 à 4, niveaux par lot (Auto / Oui / Non), **coefficients de maintenance** avec leur % recommandé, fréquences, demandes d'intervention |
+| 3. Paramètres | Équipements spécifiques (cases à cocher), Soft FM (liste des 21 services si Oui), prise en charge (% du CA P2 avec la fourchette recommandée), co-traitance |
+| 4. Équipements | Lignes du matching, avec recherche et filtres (chiffrées, à valider, exclues) |
+| 5. Taux et marges | Fiche de vente : taux horaires, équipes, fournitures, matériel, sous-traitance, marges MCO / MB, part P5 |
+| 6. Réglages | Hypothèses (prix des accords-cadres, ratios…), catalogue des Prestations, Matériel : tableaux éditables |
+| 7. Récapitulatif | Organigramme prévisionnel, graphiques (ETP par rôle, heures par lot), contrôles avant envoi, détail des heures |
+| 8. Aperçu et export | Aperçu du fichier Excel final (feuille par feuille), téléchargement de l'Excel et du PDF |
 
-## Fonctionnement
+La colonne **En direct** (à droite) suit le prix de vente, les dépenses, les heures, l'effectif et les contrôles
+à chaque saisie.
+
+On peut revenir au matching à tout moment, valider d'autres lignes, puis cliquer **« Mettre à jour equipements »**.
+Seules les colonnes d'import de `equipements` sont réécrites, et les autres saisies ne sont pas touchées.
+
+## Saisie
+
+- Chaque champ écrit dans la même cellule du classeur que dans Excel. Les nombres s'écrivent à la française
+  (`7,5`, `1 234,50`) ; un pourcentage s'écrit `12` ou `12 %`. Une valeur refusée est signalée et n'est pas gardée.
+- Les **valeurs calculées** (totaux, heures, prix) s'affichent mais ne se modifient pas : ce sont les formules du modèle.
+- **Coefficients de maintenance** : le % recommandé (valeur du modèle) est affiché sous chaque champ, avec
+  « rétablir » si vous l'avez changé.
+- **% du CA P2** : la fourchette affichée dépend du type de marché choisi à l'étape Projet : **mono-site 6 à 8 %,
+  multi-site 8 à 10 %**. Une valeur hors fourchette est signalée.
+- **Annuler / Rétablir** (Ctrl+Z / Ctrl+Y, ou les flèches en haut) : l'outil revient à l'étape de la saisie annulée.
+
+Le calcul en direct est fait par le navigateur (HyperFormula). Le fichier exporté est recalculé par Excel ; la page
+Aperçu et export compare les deux et signale toute cellule qui diffère (le fichier fait foi).
+
+## Enregistrer un chiffrage
+
+Les saisies sont enregistrées automatiquement sur le serveur (dossier `chiffrages/`). « Enregistrer » télécharge le
+chiffrage en `.json` (saisies + lignes du matching) ; « Charger » le reprend dans un nouveau chiffrage, sans écraser
+l'ancien. Un chiffrage = un fichier exporté `Base_FDV_<client>_<date>.xlsx`.
+
+## Fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `template/Base_FDV.xlsx` | Le modèle et toutes les formules. Pour changer un calcul ou un prix par défaut, modifier ce fichier puis redémarrer le serveur |
-| `backend/fdv_schema.py` | Décrit les pages : cellules à saisir (valeurs) et calculées (formules), contrôle des saisies |
-| `backend/fdv_calcul.py` | Écrit les saisies dans une copie du modèle, recalcule avec LibreOffice, lit les résultats, crée le PDF |
-| `backend/fdv_api.py` | Routes `/api/fdv/…` |
-| `frontend/js/fdv.js` | Affichage commun des pages FDV |
-| `chiffrages/` | Chiffrages en cours (saisies, derniers résultats, copie de travail) |
+| `template/Base_FDV_outil.xlsx` | Le modèle : feuilles, formules, styles, listes, prix et coefficients par défaut. Pour changer un calcul ou une valeur par défaut, modifier ce fichier puis redémarrer le serveur |
+| `backend/classeur.py` | Lit le template (cellules, styles, fusions, listes, graphiques) et contrôle les saisies |
+| `backend/fdv_calcul.py` | Écrit les saisies dans une copie du template, fait recalculer par Excel, crée le PDF et la vignette |
+| `backend/excel_com.py` | Pilote Excel sans fenêtre (lancé dans un processus à part, arrêté s'il dépasse 3 minutes) |
+| `backend/fdv_api.py` | Routes `/api/fdv/…` (chiffrages, saisies, mise à jour d'equipements, exports) |
+| `frontend/fdv.html`, `js/app.js`, `css/app.css` | L'application : étapes, formulaires, tableaux, indicateurs en direct |
+| `frontend/js/fdv.js`, `js/moteur.js`, `js/grille.js` | Saisie, enregistrement, annuler ; calcul en direct ; grille de l'aperçu final |
 
-- **Colonnes du matching** : l'export « Résultats » a 28 colonnes (4 coefficients), la feuille `equipements` en attend 27
-  (3 anciens coefficients). Les valeurs sont donc rangées par titre de colonne. Les heures des 4 coefficients ne sont
-  pas recopiées : la feuille Analyse les recalcule avec les % d'Info CDC (C46:C49).
-- **500 lignes au maximum** par liste : c'est la limite des formules du modèle.
-- Une formule sans référence (`=88`, `=1/8`) est une constante : elle se modifie comme une valeur.
+## Limites et points à savoir
 
-Tests : `py -m unittest test_export test_fdv -v`
+- **500 lignes** au maximum par liste (limite des formules du template).
+- **Industrie** et **Data center** sont enregistrés dans Paramètres, mais le template n'exclut que Piscine et
+  Biomasse : ces deux cases ne retirent aucun équipement pour l'instant.
+- Le **% du CA P2** (Paramètres B40) est saisi et exporté, mais pas encore relié au prix de la FDV.
+- HyperFormula 3.5 (licence GPLv3) : libre pour un usage interne ; une diffusion hors de l'entreprise demanderait
+  de vérifier la licence.
+
+## Tests
+
+```
+py -m unittest test_export test_moteur -v
+```
+
+`test_moteur` compare, cellule par cellule, le calcul du navigateur (Edge ou Chrome) et le même classeur recalculé
+par Excel, sur un classeur vide et sur un chiffrage rempli de 500 lignes (environ 13 000 formules).
