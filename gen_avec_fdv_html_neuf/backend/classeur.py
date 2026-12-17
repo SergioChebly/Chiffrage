@@ -254,7 +254,7 @@ def modele() -> dict:
                 raise ValueError("Feuilles absentes du template : " + ", ".join(manquantes))
             styles = _Styles(_theme(wb))
             feuilles = {n: _feuille(wb, wb[n], styles) for n in ORDRE + [n for n in wb.sheetnames if n not in ORDRE]}
-            entetes = [wb[EQUIPEMENTS].cell(1, c).value for c in range(1, 28)]
+            entetes = [wb[EQUIPEMENTS].cell(1, c).value for c in range(1, 29)]  # A à AB
             _cache.update(date=date, modele={
                 "version": str(int(date)), "feuilles": list(feuilles.values()), "styles": styles.liste,
                 "noms": {n: d.attr_text for n, d in wb.defined_names.items()},
@@ -275,7 +275,8 @@ def feuille(nom) -> dict:
 
 
 def colonnes_import() -> list:
-    """[[lettre, titre]] des colonnes d'equipements écrites par le matching (A à AA sans W, X, Y)."""
+    """[[lettre, titre]] des colonnes d'equipements écrites par le matching (A à AB sans W, X, Y).
+    AB « Type (base) » : type de l'équipement dans la gamme (Industrie, Data center… : voir equipements!AF)."""
     return modele()["import"]
 
 

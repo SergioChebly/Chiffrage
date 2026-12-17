@@ -6,7 +6,8 @@
  "cellules": {
   "FDV!C6": "test 5",
   "Info CDC!C41": null,
-  "Paramètres!B11": "Oui"
+  "Paramètres!B11": "Oui",
+  "Info CDC!H40": "Oui"
  },
  "lignes": [
   [
@@ -33,7 +34,8 @@
    0.0,
    0.0,
    "Non",
-   "Auto (accepté)"
+   "Auto (accepté)",
+   null
   ],
   [
    4,
@@ -59,7 +61,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    5,
@@ -85,7 +88,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    6,
@@ -111,7 +115,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    7,
@@ -137,7 +142,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    8,
@@ -163,7 +169,8 @@
    0.0,
    0.0,
    "Non",
-   "Auto (accepté)"
+   "Auto (accepté)",
+   null
   ],
   [
    9,
@@ -189,7 +196,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    10,
@@ -215,7 +223,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    11,
@@ -241,7 +250,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    12,
@@ -267,7 +277,8 @@
    0.0,
    10.0,
    "Non",
-   "Auto (accepté)"
+   "Auto (accepté)",
+   null
   ],
   [
    13,
@@ -293,7 +304,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    14,
@@ -319,7 +331,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    15,
@@ -345,7 +358,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    16,
@@ -371,7 +385,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    17,
@@ -397,7 +412,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    18,
@@ -423,7 +439,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    19,
@@ -449,7 +466,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    20,
@@ -475,7 +493,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    21,
@@ -501,7 +520,8 @@
    0.0,
    0.0,
    "Non",
-   "Auto (accepté)"
+   "Auto (accepté)",
+   null
   ],
   [
    22,
@@ -527,7 +547,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    23,
@@ -553,7 +574,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    24,
@@ -579,7 +601,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    25,
@@ -605,7 +628,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    26,
@@ -631,7 +655,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    27,
@@ -657,7 +682,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    28,
@@ -683,7 +709,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    29,
@@ -709,7 +736,8 @@
    0.0,
    0.0,
    "Non",
-   "Auto (accepté)"
+   "Auto (accepté)",
+   null
   ],
   [
    30,
@@ -735,7 +763,8 @@
    0.0,
    0.0,
    "Non",
-   "Auto (accepté)"
+   "Auto (accepté)",
+   null
   ],
   [
    31,
@@ -761,7 +790,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    32,
@@ -787,7 +817,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    33,
@@ -813,7 +844,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    34,
@@ -839,7 +871,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    35,
@@ -865,7 +898,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    36,
@@ -891,7 +925,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    37,
@@ -917,7 +952,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    38,
@@ -943,7 +979,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    39,
@@ -969,7 +1006,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    40,
@@ -995,7 +1033,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    41,
@@ -1021,7 +1060,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    42,
@@ -1047,7 +1087,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    43,
@@ -1073,7 +1114,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    44,
@@ -1099,7 +1141,8 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ],
   [
    45,
@@ -1125,7 +1168,8 @@
    0.0,
    0.0,
    "Non",
-   "Auto (accepté)"
+   "Auto (accepté)",
+   null
   ],
   [
    46,
@@ -1151,8 +1195,9 @@
    0.0,
    0.0,
    "Non",
-   "Validé à la main"
+   "Validé à la main",
+   null
   ]
  ],
- "modifie_le": "2026-12-15T10:35:12"
+ "modifie_le": "2026-12-17T09:59:34"
 }

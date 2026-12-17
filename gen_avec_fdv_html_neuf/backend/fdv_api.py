@@ -21,8 +21,8 @@ from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-from backend import classeur as K
-from backend import fdv_calcul as C
+from . import classeur as K
+from . import fdv_calcul as C
 
 DOSSIER = Path(__file__).resolve().parent.parent / "chiffrages"
 FORMAT, VERSION = "chiffrage-fdv", 2
@@ -62,11 +62,19 @@ def _ecrit_json(path, data):
     os.replace(tmp, path)
 
 
+def _complete(lignes) -> list:
+    """Lignes enregistrées avant l'ajout d'une colonne d'import (AB « Type (base) ») : colonnes manquantes vides."""
+    n = len(K.colonnes_import())
+    return [l + [None] * (n - len(l)) if len(l) < n else l for l in lignes]
+
+
 def _charge(cid) -> dict:
     p = _chemin(cid)
     if not p.exists():
         raise ValueError("Chiffrage introuvable : il a peut-être été supprimé.")
-    return json.loads(p.read_text(encoding="utf-8"))
+    ch = json.loads(p.read_text(encoding="utf-8"))
+    ch["lignes"] = _complete(ch.get("lignes") or [])
+    return ch
 
 
 def _enregistre(ch):
@@ -154,6 +162,9 @@ def creer_router(S, lock, jsonable, k_de_session) -> APIRouter:
             df = S.results_table(S.load_session(session_id), {"valeurs": {n: 0.0 for n, _, _ in S.K_PARAMETRES}})
         if not len(df):
             return []
+        with lock:
+            types = S.base_data()["types_par_id"]
+        df["Type (base)"] = [types.get(i, "") if i else "" for i in df["ID"]]
         titres = [t for _, t in K.colonnes_import()]
         manquants = [t for t in titres if t not in df.columns]
         if manquants:
@@ -277,7 +288,7 @@ def creer_router(S, lock, jsonable, k_de_session) -> APIRouter:
         try:
             lu = json.loads(fichier.file.read().decode("utf-8-sig"), parse_constant=_refuse)
             valide = (lu["format"] == FORMAT and isinstance(lu["lignes"], list)
-                      and all(isinstance(l, list) and len(l) == n and
+                      and all(isinstance(l, list) and n - 1 <= len(l) <= n and
                               all(x is None or isinstance(x, (str, int, float)) for x in l) for l in lu["lignes"])
                       and isinstance(lu.get("session_id"), (str, type(None))))
         except (ValueError, KeyError, TypeError):
@@ -289,7 +300,7 @@ def creer_router(S, lock, jsonable, k_de_session) -> APIRouter:
                              "gen_avec_fdv_html_ancien.")
         if len(lu["lignes"]) > K.LIGNES_MAX:
             raise ValueError(f"Ce chiffrage a plus de {K.LIGNES_MAX} lignes.")
-        ch = _nouveau(lu.get("session_id"), {}, lu["lignes"])
+        ch = _nouveau(lu.get("session_id"), {}, _complete(lu["lignes"]))
         saisit(ch, lu["cellules"])
         if ch["session_id"]:
             try:

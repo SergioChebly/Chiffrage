@@ -102,8 +102,10 @@ function etapeParametres() {
       champ(p("B15"), "Services (Soft FM)", { kind: "segments", options: OUI_NON }),
       champ(p("B39"), "Prise en charge", { kind: "segments", options: OUI_NON }),
       champ(p("B43"), "Co-traitance", { kind: "segments", options: OUI_NON })]),
-    bloc("Prestations Soft FM incluses", coches(Array.from({ length: 21 }, (_, i) => 17 + i)),
-      { disposition: "puces", si: [p("B15"), "Oui"], aide: "Cochez les services compris dans l'offre." }),
+    tableau("Prestations Soft FM incluses", S.PAR, Array.from({ length: 21 }, (_, i) => 17 + i), "A",
+      [["Incluse", "B", { kind: "choix", options: OUI_NON }], ["Montant annuel HT", "C", saisieEur]],
+      { si: [p("B15"), "Oui"], total: [38], premiere: "Service",
+        aide: "Pour chaque service inclus, saisissez son montant annuel : le total va dans la FDV (K · Sous-traitance)." }),
     bloc("Prise en charge", [{ t: "marche" }, champ(p("B40"), "% commercial du CA P2", { kind: "pct", conseilMarche: true })],
       { si: [p("B39"), "Oui"] }),
     bloc("Modification des gammes", [46, 47].map(r => champ(p(`B${r}`), texteT(S.PAR, `A${r}`), { kind: "segments", options: OUI_NON }))),
@@ -118,9 +120,11 @@ function etapeFdv() {
   const equipe = [["Quantité (h)", "C", saisieNb], ["Taux horaire", "E", saisieEur], ["Produit", "F", { fmt: "eur" }]];
   return [
     bloc("Prix de vente", [k("M75", "Prix de vente total HT", "eur"), k("M71", "Dépenses directes", "eur"),
-      k("M76", "MCO", "eur"), k("M77", "MB", "eur"), k("N9", "Coefficient de vente", "num")], { disposition: "indicateurs" }),
+      k("M76", "MCO", "eur"), k("M77", "MB", "eur"), k("I72", "Prise en charge", "eur"), k("N9", "Coefficient de vente", "num")],
+      { disposition: "indicateurs" }),
     bloc("Marges et majoration", [f("B72", "MCO", { kind: "pct" }), f("B73", "MB", { kind: "pct" }),
-      k("B74", "MB + MCO", "pct"), f("N3", "Majoration des taux", { kind: "nombre" })]),
+      k("B74", "MB + MCO", "pct"), k("F72", "Prise en charge (% CA P2, voir Paramètres)", "pct"),
+      f("N3", "Majoration des taux", { kind: "nombre" })]),
     bloc("Bordereau de prix (BPU)", [f("J3", "Métiers", { kind: "texte" }), f("J4", "Marge BPU", { kind: "nombre" }),
       f("J5", "Coefficient sous-traitance BPU", { kind: "nombre" })]),
     tableau("A · Personnel d'encadrement", s, [11, 12], "C", heures, { libellesSaisis: true }), bilan(13),
@@ -562,7 +566,7 @@ function rendRecap(vue) {
       <section class="carte"><h2>Heures par lot</h2><div class="graphe"><canvas id="g-lots"></canvas></div></section>
       <section class="carte large"><h2>Heures par lot (barres)</h2><div class="graphe barres"><canvas id="g-barres"></canvas></div></section>
     </div>
-    <section class="carte"><h2>Contrôles avant envoi</h2><div class="controles" id="controles"></div></section>
+    <section class="carte"><h2>Contrôles avant envoi</h2><div id="manques"></div><div class="controles" id="controles"></div></section>
     <details class="carte detail"><summary><h2>Détail des heures (Analyse)</h2></summary>${analyse().map(htmlBloc).join("")}</details>`;
   graphiques.forEach(g => g.destroy());
   const sombre = document.documentElement.dataset.theme === "dark", texte = sombre ? "#E4E7EE" : "#1A1F2B", grille = sombre ? "#2A3140" : "#E3E6EC";
@@ -584,6 +588,8 @@ function majGraphiques() {
   const lots = Array.from({ length: 10 }, (_, i) => [texteT(S.REC, `H${10 + i}`), Number(valeur(`${S.REC}!I${10 + i}`)) || 0]);
   const pose = (g, d) => { g.data.labels = d.map(x => x[0]); g.data.datasets[0].data = d.map(x => x[1]); g.update(); };
   pose(graphiques[0], etp); pose(graphiques[1], lots); pose(graphiques[2], lots);
+  const m = $("#manques");
+  if (m) m.innerHTML = htmlManques(manques(), false);
   const ctl = $("#controles");
   if (ctl) ctl.innerHTML = [18, 19, 20, 21].map(l => {
     const v = valeur(`${S.REC}!F${l}`), ok = v === "OK" || v === 0, lien = { 18: "equipements", 19: "parametres", 20: "perimetre", 21: "fdv" }[l];
@@ -601,6 +607,7 @@ function majIndicateurs() {
     zone.innerHTML = `<h2>En direct</h2>${INDICATEURS.map(([cle, t, , gros]) =>
       `<div class="kpi${gros ? " gros" : ""}"><span>${esc(t)}</span><b data-kpi="${attr(cle)}"></b></div>`).join("")}
       <a class="kpi-sugg" id="kpi-suggestions" href="#equipements" hidden></a>
+      <a class="kpi-manques" id="kpi-manques" href="#recapitulatif"></a>
       <h3>Contrôles</h3><div id="kpi-controles"></div>`;
     zone.dataset.pret = "1";
   }
@@ -608,6 +615,10 @@ function majIndicateurs() {
     const v = valeur(cle);
     zone.querySelector(`[data-kpi="${cle}"]`).textContent = typeof v === "number" ? formate(v, FMT[fmt]) + (suffixe || "") : "–";
   });
+  const n = manques().length, km = $("#kpi-manques");
+  km.className = `kpi-manques ${n ? "ko" : "ok"}`;
+  km.innerHTML = n ? `${icon("warn")}${pluriel(n, "élément manque", "éléments manquent")} pour une FDV complète`
+    : `${icon("check")}FDV complète`;
   $("#kpi-controles").innerHTML = [18, 19, 20, 21].map(l => {
     const v = valeur(`${S.REC}!F${l}`), ok = v === "OK" || v === 0;
     return `<div class="mini ${ok ? "ok" : "ko"}">${icon(ok ? "check" : "warn")}<span>${esc(texteT(S.REC, `B${l}`))}</span><b>${esc(v ?? "–")}</b></div>`;
@@ -770,4 +781,65 @@ function brancheSuggestions(racine) {
       avis(choisies.length > 1 ? `${choisies.length} suggestions appliquées (Ctrl+Z pour annuler).` : `Appliqué : ${choisies[0].action} (Ctrl+Z pour annuler).`);
     }
   });
+}
+
+
+// ------------------------------------------------------------------ ce qui manque pour une FDV complète
+// Tout ce qui laisserait un trou dans le prix : chaque élément renvoie à l'étape où le compléter.
+const LIEN_CONTROLE = { 18: "equipements", 19: "parametres", 20: "perimetre", 21: "fdv" };
+function manques() {
+  if (!E.moteur || !E.ch) return [];
+  const out = [], vide = x => x === null || x === undefined || String(x).trim() === "", nb = x => typeof x === "number" ? x : 0;
+  const ajoute = (texte, lien) => out.push({ texte, lien });
+  const v = valeur;
+  if (vide(v("FDV!C6"))) ajoute("Nom du client", "projet");
+  if (vide(v("FDV!C4"))) ajoute("Date de remise", "projet");
+  if (vide(v(TYPOLOGIE))) ajoute("Typologie du bâtiment", "projet");
+
+  // lignes du matching
+  let sansEq = 0, nonValid = 0, zero = 0, stSansPrix = 0;
+  for (let r = 2; r < E.ch.lignes.length + 2; r++) {
+    const e = c => v(`equipements!${c}${r}`), dec = String(e("AA") ?? "");
+    if (vide(e("A")) && vide(e("B")) && vide(e("C"))) continue;
+    if (/non pris en compte/i.test(dec)) continue;
+    if (/non valid/i.test(dec)) { nonValid++; continue; }
+    if (vide(e("C"))) { sansEq++; continue; }
+    if (e("AF") !== 1) continue;  // exclue par un paramètre (Piscine, Biomasse, Industrie, Data center à « Non »)
+    if (e("AG") === 1 && !(nb(e("G")) > 0)) zero++;
+    if (e("AG") === 0 && !(nb(e("AS")) > 0)) stSansPrix++;
+  }
+  if (nonValid) ajoute(`${pluriel(nonValid, "ligne non validée", "lignes non validées")} dans le matching (page Valider) : pas comptée${nonValid > 1 ? "s" : ""}`, "equipements");
+  if (sansEq) ajoute(`${pluriel(sansEq, "ligne", "lignes")} sans équipement de la gamme (à créer dans Valider) : pas comptée${sansEq > 1 ? "s" : ""}`, "equipements");
+  if (zero) ajoute(`${pluriel(zero, "ligne comptée", "lignes comptées")} avec 0 h : temps à compléter dans la gamme`, "equipements");
+  if (stSansPrix) ajoute(`${pluriel(stSansPrix, "ligne sous-traitée", "lignes sous-traitées")} sans prix (Réglages › Prestations, catégorie « Sous-traitance specifique »)`, "reglages");
+
+  // taux horaires : des heures sans taux ne coûtent rien
+  const lib = (col, r) => texteT("FDV", `${col}${r}`) || String(v(`FDV!${col}${r}`) ?? "") || `ligne ${r}`;
+  for (const r of [11, 12, 15, 16, 17, 20, 21, 22, 23, 26, 27])
+    if (nb(v(`FDV!I${r}`)) > 0 && !(nb(v(`FDV!J${r}`)) > 0)) ajoute(`Taux horaire manquant : ${lib("C", r)}`, "fdv");
+  for (let r = 31; r <= 44; r++)
+    if (nb(v(`FDV!C${r}`)) > 0 && !(nb(v(`FDV!E${r}`)) > 0)) ajoute(`Taux horaire manquant : ${lib("D", r)} (équipe)`, "fdv");
+  if (!(nb(v("FDV!B72")) > 0) && !(nb(v("FDV!B73")) > 0)) ajoute("Marges MCO et MB à 0", "fdv");
+
+  // paramètres
+  if (v(`${S.PAR}!B39`) === "Oui" && !(nb(v(`${S.PAR}!B40`)) > 0)) ajoute("Prise en charge : % du CA P2 à saisir", "parametres");
+  if (v(`${S.PAR}!B15`) === "Oui") {
+    let coches = 0;
+    for (let r = 17; r <= 37; r++) {
+      if (v(`${S.PAR}!B${r}`) !== "Oui") continue;
+      coches++;
+      if (!(nb(v(`${S.PAR}!C${r}`)) > 0)) ajoute(`Soft FM : montant manquant pour « ${texteT(S.PAR, `A${r}`)} »`, "parametres");
+    }
+    if (!coches) ajoute("Soft FM à « Oui » mais aucun service coché", "parametres");
+  }
+
+  // contrôles du Récapitulatif : 18 (non validées) et 21 (taux) sont déjà détaillés plus haut, 19 (exclusions) est un choix
+  if (v(`${S.REC}!F20`) !== "OK") ajoute(`${texteT(S.REC, "B20")} : ${v(`${S.REC}!F20`) ?? "–"}`, LIEN_CONTROLE[20]);
+  return out;
+}
+function htmlManques(liste, titre = true) {
+  const tete = titre ? `<h2>${liste.length ? "Ce qui manque pour une FDV complète" : "FDV complète"}</h2>` : "";
+  if (!liste.length) return `<div class="manques ok">${tete}<p>${icon("check")}Rien ne manque : toutes les lignes, tous les taux et tous les paramètres choisis sont renseignés.</p></div>`;
+  return `<div class="manques ko">${tete}<p class="caption">Le fichier peut être téléchargé quand même, mais ces trous changent le prix.</p>
+    <div class="controles">${liste.map(m => `<a class="controle ko" href="#${m.lien}">${icon("warn")}<span>${esc(m.texte)}</span></a>`).join("")}</div></div>`;
 }

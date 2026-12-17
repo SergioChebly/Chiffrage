@@ -361,6 +361,7 @@ function montreExport(page, r, moi) {
   const court = v => typeof v === "number" ? nombreGeneral(v) : v === null || v === undefined || v === "" ? "(vide)" : String(v);
   const feuilles = E.modele.feuilles.filter(f => !f.cachee);
   page.innerHTML = `
+    ${typeof manques === "function" ? `<section class="carte">${htmlManques(manques())}</section>` : ""}
     <section class="resume" aria-label="Résumé">
       ${[["Client", lire("FDV!C6") || "(à saisir dans la FDV)"], ["Date", new Date().toLocaleDateString("fr-FR")],
         ["Prix de vente HT", euros(lire("FDV!M75"))], ["Dépenses directes", euros(lire("FDV!M71"))],
@@ -368,7 +369,7 @@ function montreExport(page, r, moi) {
         ["Équipements comptés", comptees], ["Non validés", nonValidees], ["Exclus", exclues]]
         .map(([n, v]) => `<div><span>${n}</span><b>${esc(v)}</b></div>`).join("")}
     </section>
-    <p class="caption">Exclus : non pris en compte, sans équipement choisi, ou Piscine / Biomasse à « Non » dans Paramètres.</p>
+    <p class="caption">Exclus : non pris en compte, sans équipement choisi, ou Piscine / Biomasse / Industrie / Data center à « Non » dans Paramètres.</p>
     ${ecarts.length
       ? msgBox("warning", `<b>${ecarts.length} cellule(s) diffèrent entre l'écran et le fichier.</b> Le fichier fait foi (calculé par Excel) ;
           vérifiez ces cellules avant l'envoi.<details><summary>Voir les cellules</summary>${dataTable(["Feuille", "Cellule", "À l'écran", "Dans le fichier"],

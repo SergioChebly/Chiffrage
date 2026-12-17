@@ -83,7 +83,8 @@ def lignes_essai(n=500) -> list:
              "Niveaux de maintenance": "N1, N2", "Qté": None if i % 8 == 0 else i % 6 + 1,
              "Heures/an total": round(sum(h), 2), "Heures/an Sous-traitant": round(i % 4 * 1.5, 2),
              "Heures/an Petite maintenance": round(i % 3 * 0.25, 2), "Total h/an sans niveau": round(i % 6 * 0.4, 2),
-             "Sous-traité": "Oui" if i % 10 == 3 else "Non", "Décision": decisions[i % 5 if i % 3 else 0]}
+             "Sous-traité": "Oui" if i % 10 == 3 else "Non", "Décision": decisions[i % 5 if i % 3 else 0],
+             "Type (base)": ["Base", "Industrie", "Data center", "Piscine", None][i % 5]}
         for k in range(5):
             v[f"Temps unitaire N{k} (h)"], v[f"Total h/an N{k}"] = round(h[k] / 2, 3), h[k]
         res.append([v.get(t) for t in titres])
@@ -94,12 +95,14 @@ def cellules_essai() -> dict:
     cellules = {
         "FDV!C6": "Client d'essai", "FDV!F4": "X", "FDV!N3": 1.05, "FDV!I11": 35, "FDV!J11": 71.5, "FDV!J12": 63.25,
         "FDV!J15": 52, "FDV!J20": 58, "FDV!I16": 12, "FDV!J16": 41, "FDV!I26": 20, "FDV!J26": 39.9, "FDV!E31": 41.37,
-        "FDV!C32": 100, "FDV!E32": 44, "FDV!C39": 12.5, "FDV!E39": 8, "FDV!K48": 1234.56, "FDV!K60": 500, "FDV!K68": 800,
+        "FDV!C32": 100, "FDV!E32": 44, "FDV!C39": 12.5, "FDV!E39": 8, "FDV!K48": 1234.56, "FDV!K60": 500, "FDV!K69": 800,
         "FDV!B72": 0.12, "FDV!B73": 0.07, "FDV!D84": 0.1,
         "Info CDC!C8": 3, "Info CDC!H8": 5200, "Info CDC!H10": 140, "Info CDC!C10": "Posté", "Info CDC!C22": "Non",
         "Info CDC!H21": "Non", "Info CDC!J23": "Oui", "Info CDC!J20": "=Niveau3", "Info CDC!K24": "Non",
         "Info CDC!C46": 0.17, "Info CDC!C47": 0.061, "Info CDC!C48": 0.093, "Info CDC!C49": 0.04,
-        "Paramètres!B10": "Oui", "Paramètres!B15": "Oui", "Paramètres!B17": "Oui",
+        "Paramètres!B10": "Oui", "Paramètres!B15": "Oui", "Paramètres!B17": "Oui", "Paramètres!C17": 1500,
+        "Paramètres!B18": "Non", "Paramètres!C18": 999, "Paramètres!B20": "Oui", "Paramètres!C20": 2250.5,
+        "Paramètres!B9": "Non", "Paramètres!B12": "Oui", "Paramètres!B39": "Oui", "Paramètres!B40": 0.07,
         "Hypotheses!B5": 1560, "Hypotheses!B26": 0.4, "Hypotheses!B32": 25, "Hypotheses!B20": 0.09, "Hypotheses!B40": 91,
         "Analyse!D19": 14, "Analyse!D22": 6, "Analyse!D32": 3, "Analyse!D34": 2,
         "Materiel!E10": 2, "Materiel!E17": 1, "Materiel!H17": "Opérationnel", "Materiel!H6": "Tous", "Materiel!E32": 4,

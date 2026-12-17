@@ -41,11 +41,11 @@ les deux peuvent être lancés en même temps.)
 |---|---|
 | 1. Projet | Client, affaire, type de marché (mono / multi-site), contrat, bâtiment |
 | 2. Périmètre technique | Niveaux 1 à 4, niveaux par lot (Auto / Oui / Non), **coefficients de maintenance** avec leur % recommandé, fréquences, demandes d'intervention |
-| 3. Paramètres | Équipements spécifiques (cases à cocher), Soft FM (liste des 21 services si Oui), prise en charge (% du CA P2 avec la fourchette recommandée), co-traitance |
+| 3. Paramètres | Équipements spécifiques (une case à « Non » retire ces équipements du chiffrage), Soft FM (21 services, chacun avec son montant annuel), prise en charge (% du CA P2 avec la fourchette recommandée), co-traitance |
 | 4. Équipements | Lignes du matching, avec recherche et filtres (chiffrées, à valider, exclues) |
 | 5. Taux et marges | Fiche de vente : taux horaires, équipes, fournitures, matériel, sous-traitance, marges MCO / MB, part P5 |
 | 6. Réglages | Hypothèses (prix des accords-cadres, ratios…), catalogue des Prestations, Matériel : tableaux éditables |
-| 7. Récapitulatif | Organigramme prévisionnel, graphiques (ETP par rôle, heures par lot), contrôles avant envoi, détail des heures |
+| 7. Récapitulatif | Organigramme prévisionnel, graphiques (ETP par rôle, heures par lot), **ce qui manque pour une FDV complète**, contrôles, détail des heures |
 | 8. Aperçu et export | Aperçu du fichier Excel final (feuille par feuille), téléchargement de l'Excel et du PDF |
 
 La colonne **En direct** (à droite) suit le prix de vente, les dépenses, les heures, l'effectif et les contrôles
@@ -104,9 +104,17 @@ l'ancien. Un chiffrage = un fichier exporté `Base_FDV_<client>_<date>.xlsx`.
 ## Limites et points à savoir
 
 - **500 lignes** au maximum par liste (limite des formules du template).
-- **Industrie** et **Data center** sont enregistrés dans Paramètres, mais le template n'exclut que Piscine et
-  Biomasse : ces deux cases ne retirent aucun équipement pour l'instant.
-- Le **% du CA P2** (Paramètres B40) est saisi et exporté, mais pas encore relié au prix de la FDV.
+- **Industrie** et **Data center** à « Non » retirent les lignes dont le type dans la gamme est « Industrie » ou
+  « Data center » (colonne `equipements!AB` « Type (base) », remplie par le matching). La gamme n'a encore aucun
+  équipement de type « Data center ». Piscine et Biomasse restent repérés par le préfixe de l'ID (PIS-, BIO-).
+- **Prise en charge** : le % du CA P2 (Paramètres B40) est une part du prix de vente, comme MCO et MB
+  (FDV F72 et I72, prix = dépenses directes / (1 − MCO − MB − prise en charge)).
+- **Soft FM** : le total des services cochés (Paramètres C38) va dans la FDV, ligne K68 (sous-traitance).
+- **Co-traitance** et **Modification des gammes** (Paramètres B43, B46, B47) sont enregistrés mais ne changent
+  aucun calcul : leur règle n'est pas définie.
+- **Ce qui manque** (Récapitulatif, Aperçu et export, colonne En direct) : nom du client, date de remise, typologie,
+  lignes non validées ou sans équipement, lignes comptées à 0 h, lignes sous-traitées sans prix, heures sans taux
+  horaire, marges à 0, % de prise en charge, montants Soft FM, coefficients. L'export reste possible.
 - HyperFormula 3.5 (licence GPLv3) : libre pour un usage interne ; une diffusion hors de l'entreprise demanderait
   de vérifier la licence.
 
