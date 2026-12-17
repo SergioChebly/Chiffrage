@@ -7,7 +7,13 @@
   "FDV!C6": "test 5",
   "Info CDC!C41": null,
   "Paramètres!B11": "Oui",
-  "Info CDC!H40": "Oui"
+  "Info CDC!H40": "Non",
+  "Info CDC!C36": 0.5,
+  "Paramètres!B15": "Oui",
+  "Paramètres!B39": "Oui",
+  "FDV!F5": "X",
+  "Paramètres!B43": "Oui",
+  "Info CDC!I20": "Non"
  },
  "lignes": [
   [
@@ -35,34 +41,34 @@
    0.0,
    "Non",
    "Auto (accepté)",
-   null
+   "Base"
   ],
   [
    4,
    "Pompe de circulation double de marque WILO Stratos D65/1-16",
-   "PLB-POM-03",
-   "Pompe circulation reseau primaire",
-   "N1, N2, N3",
+   "PLB-POM-01",
+   "Pompe circulateur",
+   "N0, N1, N2, N3",
    1,
-   3.28,
-   3.28,
+   1.32,
+   1.32,
    0.0,
    0.0,
    0.0,
-   0.0,
-   0.0,
-   0.49,
+   0.1,
+   0.4,
+   0.38,
    0.62,
-   0.8,
-   2.3,
-   0.24,
-   0.36,
+   0.5,
+   0.3,
+   0.54,
+   0.0,
    0.0,
    0.0,
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    5,
@@ -89,7 +95,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    6,
@@ -116,7 +122,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Industrie"
   ],
   [
    7,
@@ -143,7 +149,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    8,
@@ -170,7 +176,7 @@
    0.0,
    "Non",
    "Auto (accepté)",
-   null
+   "Base"
   ],
   [
    9,
@@ -197,7 +203,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    10,
@@ -224,7 +230,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Piscine"
   ],
   [
    11,
@@ -251,7 +257,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    12,
@@ -278,7 +284,7 @@
    10.0,
    "Non",
    "Auto (accepté)",
-   null
+   "Base"
   ],
   [
    13,
@@ -305,7 +311,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    14,
@@ -332,7 +338,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    15,
@@ -359,7 +365,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    16,
@@ -386,7 +392,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    17,
@@ -413,7 +419,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    18,
@@ -440,7 +446,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    19,
@@ -467,7 +473,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Non renseigné"
   ],
   [
    20,
@@ -494,7 +500,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Industrie"
   ],
   [
    21,
@@ -521,7 +527,7 @@
    0.0,
    "Non",
    "Auto (accepté)",
-   null
+   "Base"
   ],
   [
    22,
@@ -548,7 +554,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    23,
@@ -575,7 +581,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    24,
@@ -602,7 +608,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    25,
@@ -629,7 +635,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Piscine"
   ],
   [
    26,
@@ -656,7 +662,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Piscine"
   ],
   [
    27,
@@ -683,7 +689,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Piscine"
   ],
   [
    28,
@@ -710,7 +716,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    29,
@@ -737,7 +743,7 @@
    0.0,
    "Non",
    "Auto (accepté)",
-   null
+   "Base"
   ],
   [
    30,
@@ -764,7 +770,7 @@
    0.0,
    "Non",
    "Auto (accepté)",
-   null
+   "Base"
   ],
   [
    31,
@@ -791,7 +797,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    32,
@@ -818,7 +824,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    33,
@@ -845,7 +851,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    34,
@@ -872,24 +878,24 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    35,
    "Petite OUEST 300 M2 environ - Etanchéité autoprotégée",
-   "CVC-POM-01",
-   "Pompe a chaleur (petite, air ou eau)",
-   "N0, N1, N2, N3",
+   "PLB-EXT-01",
+   "Extincteur",
+   "N1, N2, N3, N4",
    1,
-   0.63,
-   0.63,
    0.0,
-   2.37,
+   0.0,
    0.0,
    0.3,
-   0.3,
-   0.167,
-   0.33,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
    0.0,
    0.0,
    0.0,
@@ -899,24 +905,24 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    36,
    "Petite EST 160 M2 environ - Etanchéité autoprotégée",
-   "CVC-POM-01",
-   "Pompe a chaleur (petite, air ou eau)",
-   "N0, N1, N2, N3",
+   "PLB-EXT-01",
+   "Extincteur",
+   "N1, N2, N3, N4",
    1,
-   0.63,
-   0.63,
    0.0,
-   2.37,
+   0.0,
    0.0,
    0.3,
-   0.3,
-   0.167,
-   0.33,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
    0.0,
    0.0,
    0.0,
@@ -926,7 +932,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    37,
@@ -953,7 +959,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    38,
@@ -980,7 +986,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    39,
@@ -1007,7 +1013,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Biomasse"
   ],
   [
    40,
@@ -1034,7 +1040,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    41,
@@ -1061,7 +1067,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    42,
@@ -1088,7 +1094,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Biomasse"
   ],
   [
    43,
@@ -1115,7 +1121,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    44,
@@ -1142,7 +1148,7 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ],
   [
    45,
@@ -1169,7 +1175,7 @@
    0.0,
    "Non",
    "Auto (accepté)",
-   null
+   "Base"
   ],
   [
    46,
@@ -1196,8 +1202,8 @@
    0.0,
    "Non",
    "Validé à la main",
-   null
+   "Base"
   ]
  ],
- "modifie_le": "2026-12-17T09:59:34"
+ "modifie_le": "2026-12-17T10:29:37"
 }
