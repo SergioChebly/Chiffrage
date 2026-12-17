@@ -24,6 +24,7 @@ const bloc = (titre, items, o = {}) => ({ t: "form", titre, items, ...o });
 // Cellule d'un tableau : formule -> valeur calculée ; vide sans « saisie » -> rien ; sinon champ
 function cellule(nom, a, label, o = {}) {
   const x = feuille(nom).cellules[a], cle = `${nom}!${a}`;
+  if (x && x[2] && remplacable(nom, a)) return champ(cle, label, { kind: "nombre", unite: "h", compact: true, remplacable: true });
   if ((x && x[2]) || (o.lecture && x && typeof x[0] === "number")) return calc(cle, label, o.fmt);
   if (o.lecture || ((!x || x[0] === null || x[0] === undefined) && !o.saisie)) return { t: "texte", s: x && x[0] != null ? String(x[0]) : "" };
   return champ(cle, label, { kind: o.kind, unite: o.unite, options: o.options, compact: true });
@@ -38,11 +39,12 @@ function tableau(titre, nom, lignes, lib, cols, o = {}) {
       if (typeof lib === "function") tete = lib(r);
       else {
         const txt = texteT(nom, lib + r), x = feuille(nom).cellules[lib + r];
-        tete = txt ? { t: "texte", s: txt } : (x && x[2]) ? calc(`${nom}!${lib}${r}`, "", "texte")
+        tete = (x && x[2]) ? calc(`${nom}!${lib}${r}`, "", "texte")
           : o.libellesSaisis ? champ(`${nom}!${lib}${r}`, `Libellé, ligne ${r}`, { kind: "texte", compact: true, placeholder: "Libellé" })
+          : txt ? { t: "texte", s: txt }
           : { t: "texte", s: "" };
       }
-      const nomLigne = tete.s || `ligne ${r}`;
+      const nomLigne = tete.s || texteT(nom, lib + r) || `ligne ${r}`;
       return { total: total.includes(r), cells: [tete, ...cols.map(([tc, col, op = {}]) => cellule(nom, col + r, `${nomLigne} – ${tc}`, op))] };
     }),
   };
@@ -297,7 +299,8 @@ function htmlChamp(c) {
       `aria-label="${attr(c.label)}" placeholder="${attr(c.placeholder || "")}" autocomplete="off" spellcheck="false">` +
       (unite ? `<span class="ch-unite">${esc(unite)}</span>` : "") + `</span>`;
   }
-  return `<div class="ch${c.large ? " large" : ""}${c.compact ? " compact" : ""}">${lib}${saisie}${conseil}${aide}</div>`;
+  const calcul = c.remplacable ? `<button type="button" class="ch-calcul" data-calcul="${cle}" title="Revenir à la valeur calculée" aria-label="Revenir à la valeur calculée">${icon("undo")}</button>` : "";
+  return `<div class="ch${c.large ? " large" : ""}${c.compact ? " compact" : ""}${c.remplacable ? " remplacable" : ""}">${lib}${saisie}${calcul}${conseil}${aide}</div>`;
 }
 const htmlCalc = c => `<div class="ch calcule"><span class="ch-lib">${esc(c.label || "")}</span><output data-calc="${attr(c.cle)}" data-fmt="${attr(c.fmt || "")}"></output></div>`;
 
@@ -366,7 +369,12 @@ function rafraichitChamp(e) {
     e.closest(".ch")?.classList.toggle("force", kind === "niveau" && String(actuel)[0] !== "=");
     return;
   }
-  if (document.activeElement !== e) e.value = enTexte(valeur(cle), kind);
+  const { nom, a } = infoCel(cle), calcule = remplacable(nom, a) && String(contenu(cle))[0] === "=";
+  if (document.activeElement !== e) {
+    const v = valeur(cle);
+    e.value = enTexte(calcule && typeof v === "number" ? Math.round(v * 100) / 100 : v, kind);  // calcul : 2 décimales à l'écran
+  }
+  if (remplacable(nom, a)) e.closest(".ch")?.classList.toggle("force", !calcule);
 }
 const nomA = cle => { const { nom, a } = infoCel(cle); return [nom, a]; };
 
@@ -429,6 +437,8 @@ function brancheFormulaires(racine) {
       const g = b.parentElement;
       if (g.dataset.kind === "marche") saisitCle(b.dataset.v, "X");
       else if (g.dataset.cle) saisitCle(g.dataset.cle, b.dataset.v);
+    } else if (b.dataset.calcul) {
+      saisitCle(b.dataset.calcul, null); rafraichitApp();
     } else if (b.dataset.reco) {
       saisitCle(b.dataset.reco, infoCel(b.dataset.reco).x[0]);
     } else return;

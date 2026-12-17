@@ -21,6 +21,7 @@ const CRITERE = /(\$?[A-Z]{1,3}\$?\d*:\$?[A-Z]{1,3}\$?\d*),(\$?[A-Z]{1,3}\$?\d+)
 const SANS_NOM = /^[A-Za-z]+\d+$/;
 
 class Moteur {
+  static formulesAutorisees = new Set();  // formules d'origine qu'une saisie peut remettre (retour au calcul)
   // modele : /api/fdv/modele. contenu(cle) : saisie ou valeur du matching pour « Feuille!A1 », undefined sinon.
   constructor(modele, cles, contenu) {
     this.aRenommer = Object.keys(modele.noms).filter(n => SANS_NOM.test(n));
@@ -58,7 +59,7 @@ class Moteur {
   // L'apostrophe garde un texte tel quel (« =1+1 », « 12/05 », « 5% » d'un fichier client ne sont pas interprétés)
   brut(v) {
     if (typeof v !== "string") return v ?? null;
-    return /^=Niveau[1-4]$/.test(v) ? this.formule(v) : "'" + v;
+    return /^=Niveau[1-4]$/.test(v) || Moteur.formulesAutorisees.has(v) ? this.formule(v) : "'" + v;
   }
   ecrit(changements) {  // {cle: valeur}
     this.hf.batch(() => {

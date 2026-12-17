@@ -211,3 +211,11 @@
   text-decoration: none; font-size: .9rem; background: var(--subtle); color: var(--text); }
 .kpi-manques.ko .icon { color: var(--warn); }
 .kpi-manques.ok .icon, .kpi-manques.ok { color: var(--ok); }
+
+/* heures calculées remplaçables : bouton « calcul » visible seulement quand la valeur est saisie à la main */
+.ch.remplacable { display: flex; align-items: center; gap: .35rem; }
+.ch.remplacable .ch-boite { flex: 1; }
+.ch.remplacable { flex-direction: row; flex-wrap: nowrap; }
+.ch-calcul { display: none; align-items: center; justify-content: center; flex: none; width: 2rem; height: 2rem; padding: 0; }
+.ch.remplacable.force .ch-calcul { display: inline-flex; }
+.ch.remplacable.force input { border-color: var(--warn); }

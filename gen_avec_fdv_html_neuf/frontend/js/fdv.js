@@ -23,9 +23,13 @@ function origine(cle) {  // ce que contient la cellule tant que l'utilisateur n'
   return x ? x[2] || x[0] : null;
 }
 const contenu = cle => cle in E.ch.cellules ? E.ch.cellules[cle] : origine(cle);
+// Heures/an calculées de la FDV qu'on peut remplacer par un nombre (vide : retour au calcul). Même liste que classeur.py.
+const REMPLACABLES = { FDV: ["I12", "I15", "I20", "C31"] };
+const remplacable = (nom, a) => (REMPLACABLES[nom] || []).includes(a);
+const formuleOrigine = (nom, a) => (feuille(nom).cellules[a] || [])[2];
 function verrouillee(nom, l, c) {
-  const x = feuille(nom).cellules[adresse(l, c)];
-  return !!(x && x[2]) && !caseNiveau(nom, l, c);
+  const a = adresse(l, c), x = feuille(nom).cellules[a];
+  return !!(x && x[2]) && !caseNiveau(nom, l, c) && !remplacable(nom, a);
 }
 const styleDe = (nom, a) => { const x = feuille(nom).cellules[a]; return x ? E.modele.styles[x[1]] : { n: "General" }; };
 
@@ -34,6 +38,7 @@ function chargeMatching() {
   E.ch.lignes.forEach((ligne, i) => E.modele.import.forEach(([col], k) => { E.matching[`${EQUIPEMENTS}!${col}${i + 2}`] = ligne[k]; }));
 }
 function construitMoteur() {
+  Moteur.formulesAutorisees = new Set(Object.entries(REMPLACABLES).flatMap(([n, as]) => as.map(a => formuleOrigine(n, a))));
   E.moteur = new Moteur(E.modele, [...new Set([...Object.keys(E.matching), ...Object.keys(E.ch.cellules)])], contenu);
 }
 
@@ -85,6 +90,12 @@ class Refus extends Error {}
 // Vérifie une valeur avant de l'écrire (le serveur refait les mêmes contrôles)
 function controle(nom, a, v) {
   const [l, c] = position(a), k = coche(nom, a), texte = x => String(x).trim().toLowerCase();
+  if (remplacable(nom, a)) {
+    const f = formuleOrigine(nom, a);
+    if (v === null || v === f) return f;
+    if (typeof v === "number" && v >= 0) return v;
+    throw new Refus("Entrez un nombre d'heures (laissez vide pour revenir au calcul).");
+  }
   if (k) {
     const oui = k.find(x => texte(x ?? "") === texte(v ?? ""));
     if (oui !== undefined) return oui;

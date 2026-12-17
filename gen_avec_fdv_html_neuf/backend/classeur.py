@@ -7,6 +7,8 @@ Ce module dit aussi quelles cellules sont modifiables (valide) :
 - une formule est verrouillée ;
 - exception 1 : une formule sans aucune référence (=88, =1/8) est un prix ou un ratio, donc une saisie ;
 - exception 2 : la grille « niveaux par lot » (Info CDC H20:K29) accepte Oui, Non, ou la formule =NiveauN (« auto »).
+- exception 3 : les heures calculées de la FDV (REMPLACABLES) acceptent un nombre saisi à la place du calcul ;
+  la formule d'origine (« revenir au calcul ») reste toujours possible.
 """
 import colorsys
 import math
@@ -45,6 +47,13 @@ def slug(nom) -> str:
 
 def case_niveau(feuille, ligne, col) -> bool:
     return feuille == NIVEAUX and 20 <= ligne <= 29 and 8 <= col <= 11
+
+
+REMPLACABLES = {"FDV": ("I12", "I15", "I20", "C31")}  # heures/an calculées que le chiffreur peut remplacer
+
+
+def case_remplacable(feuille_, adresse) -> bool:
+    return adresse in REMPLACABLES.get(feuille_, ())
 
 
 def formule_niveau(col) -> str:
@@ -325,6 +334,12 @@ def valide(cle, v, saisies):
             raise ValueError(f"{cle} : choisissez Oui, Non ou auto.")
         return v
     c = f["cellules"].get(adresse)
+    if case_remplacable(nom, adresse) and c is not None and len(c) > 2:
+        if v is None or v == c[2]:
+            return c[2]  # revenir au calcul
+        if isinstance(v, (int, float)) and v >= 0:
+            return v
+        raise ValueError(f"{cle} : entrez un nombre d'heures (vide : valeur calculée).")
     if c is not None and len(c) > 2:
         raise ValueError(f"{cle} : cette cellule contient une formule, elle est verrouillée.")
     if isinstance(v, str):

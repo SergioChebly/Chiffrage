@@ -101,6 +101,13 @@ l'ancien. Un chiffrage = un fichier exporté `Base_FDV_<client>_<date>.xlsx`.
 | `frontend/fdv.html`, `js/app.js`, `css/app.css` | L'application : étapes, formulaires, tableaux, indicateurs en direct |
 | `frontend/js/fdv.js`, `js/moteur.js`, `js/grille.js` | Saisie, enregistrement, annuler ; calcul en direct ; grille de l'aperçu final |
 
+- **Taux et marges** : les libellés (Chef de service, Responsable de site, Technicien 1…) se renomment. Les heures
+  calculées (Responsable d'affaires, Responsable de site, Méthode, Technicien 1) peuvent être remplacées par un
+  nombre ; le bouton ↺ à côté (ou une case vidée) revient au calcul. Les taux horaires sont pré-remplis avec des
+  **valeurs indicatives estimées, à valider** (salaire brut 2026 × charges / 1 575 h ; commentaire sur chaque cellule) :
+  Chef de service 67, Responsable d'affaires 57, Responsable de site 52, Méthode 39, Dépannage 36, Technicien 1 33,
+  Technicien 2 40 €/h. Ce sont des coûts (déboursés) : MCO et MB s'ajoutent ensuite.
+
 ## Limites et points à savoir
 
 - **500 lignes** au maximum par liste (limite des formules du template).

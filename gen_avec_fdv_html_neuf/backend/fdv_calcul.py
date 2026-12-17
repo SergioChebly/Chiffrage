@@ -184,7 +184,9 @@ def remplit(cellules: dict, lignes: list, destination: Path):
             _ecrit(ws, f"{col}{r}", ligne[i])
     for cle, v in cellules.items():
         nom, adresse, ligne, col = K.decoupe(cle)
-        _ecrit(wb[nom], adresse, v, K.case_niveau(nom, ligne, col) and v == K.formule_niveau(col))
+        formule = ((K.case_niveau(nom, ligne, col) and v == K.formule_niveau(col))
+                   or (K.case_remplacable(nom, adresse) and v == K.contenu(cle)))
+        _ecrit(wb[nom], adresse, v, formule)
     wb.calculation.fullCalcOnLoad = True
     wb.save(destination)
     wb.close()

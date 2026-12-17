@@ -31,7 +31,7 @@ sys.path.insert(0, str(CORE_DIR))
 import services as S  # noqa: E402
 from normalize import normalize  # noqa: E402
 
-from backend import export_excel, fdv_api  # noqa: E402
+from . import export_excel, fdv_api  # noqa: E402
 
 app = FastAPI(title="Chiffrage avec FDV")
 app.add_middleware(GZipMiddleware, minimum_size=20000, compresslevel=4)
