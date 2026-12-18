@@ -96,7 +96,7 @@ def cellules_essai() -> dict:
         "FDV!C6": "Client d'essai", "FDV!F4": "X", "FDV!N3": 1.05, "FDV!I11": 35, "FDV!J11": 71.5, "FDV!J12": 63.25,
         "FDV!J15": 52, "FDV!J20": 58, "FDV!I16": 12, "FDV!J16": 41, "FDV!I26": 20, "FDV!J26": 39.9, "FDV!E31": 41.37,
         "FDV!C32": 100, "FDV!E32": 44, "FDV!C39": 12.5, "FDV!E39": 8, "FDV!K48": 1234.56, "FDV!K60": 500, "FDV!K69": 800,
-        "FDV!B72": 0.12, "FDV!I15": 400, "FDV!C15": "Chef de site", "FDV!D31": "Technicien CVC", "FDV!B73": 0.07, "FDV!D84": 0.1,
+        "FDV!B72": 0.12, "Analyse!E5": 1, "Info CDC!D46": "Heures", "Info CDC!E46": 50, "Info CDC!D48": "Heures", "Info CDC!E48": 30.5, "FDV!I15": 400, "FDV!C15": "Chef de site", "FDV!D31": "Technicien CVC", "FDV!B73": 0.07, "FDV!D84": 0.1,
         "Info CDC!C8": 3, "Info CDC!H8": 5200, "Info CDC!H10": 140, "Info CDC!C10": "Posté", "Info CDC!C22": "Non",
         "Info CDC!H21": "Non", "Info CDC!J23": "Oui", "Info CDC!J20": "=Niveau3", "Info CDC!K24": "Non",
         "Info CDC!C46": 0.17, "Info CDC!C47": 0.061, "Info CDC!C48": 0.093, "Info CDC!C49": 0.04,

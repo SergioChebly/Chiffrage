@@ -49,7 +49,8 @@ def case_niveau(feuille, ligne, col) -> bool:
     return feuille == NIVEAUX and 20 <= ligne <= 29 and 8 <= col <= 11
 
 
-REMPLACABLES = {"FDV": ("I12", "I15", "I20", "C31")}  # heures/an calculées que le chiffreur peut remplacer
+REMPLACABLES = {"FDV": ("I12", "I15", "I20", "C31"),  # heures/an calculées que le chiffreur peut remplacer
+                "Analyse": ("E5", "E7")}  # effectif arrondi (opérationnels, encadrement)
 
 
 def case_remplacable(feuille_, adresse) -> bool:
@@ -339,7 +340,7 @@ def valide(cle, v, saisies):
             return c[2]  # revenir au calcul
         if isinstance(v, (int, float)) and v >= 0:
             return v
-        raise ValueError(f"{cle} : entrez un nombre d'heures (vide : valeur calculée).")
+        raise ValueError(f"{cle} : entrez un nombre positif (vide : valeur calculée).")
     if c is not None and len(c) > 2:
         raise ValueError(f"{cle} : cette cellule contient une formule, elle est verrouillée.")
     if isinstance(v, str):

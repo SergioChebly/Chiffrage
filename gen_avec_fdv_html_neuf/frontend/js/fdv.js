@@ -24,7 +24,7 @@ function origine(cle) {  // ce que contient la cellule tant que l'utilisateur n'
 }
 const contenu = cle => cle in E.ch.cellules ? E.ch.cellules[cle] : origine(cle);
 // Heures/an calculées de la FDV qu'on peut remplacer par un nombre (vide : retour au calcul). Même liste que classeur.py.
-const REMPLACABLES = { FDV: ["I12", "I15", "I20", "C31"] };
+const REMPLACABLES = { FDV: ["I12", "I15", "I20", "C31"], Analyse: ["E5", "E7"] };
 const remplacable = (nom, a) => (REMPLACABLES[nom] || []).includes(a);
 const formuleOrigine = (nom, a) => (feuille(nom).cellules[a] || [])[2];
 function verrouillee(nom, l, c) {
@@ -94,7 +94,7 @@ function controle(nom, a, v) {
     const f = formuleOrigine(nom, a);
     if (v === null || v === f) return f;
     if (typeof v === "number" && v >= 0) return v;
-    throw new Refus("Entrez un nombre d'heures (laissez vide pour revenir au calcul).");
+    throw new Refus("Entrez un nombre positif (laissez vide pour revenir au calcul).");
   }
   if (k) {
     const oui = k.find(x => texte(x ?? "") === texte(v ?? ""));
@@ -273,6 +273,7 @@ function marqueNav(cle) {
   document.querySelectorAll(".side a").forEach(a => {
     if (a.getAttribute("href") === "fdv.html#" + cle) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  montreLienActif();
 }
 function route() {
   const cle = location.hash.slice(1) || "recapitulatif";

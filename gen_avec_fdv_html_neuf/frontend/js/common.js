@@ -9,7 +9,7 @@ const PAGES = [  // les 4 étapes du haut
 
 // Menu de gauche, commun à toutes les pages : le matching, puis les étapes de la Base FDV
 const NAV = [
-  ["Matching", PAGES.map(([, href, label]) => [href, label])],
+  ["Matching", PAGES.map(([, href, label], i) => [href, `${i + 1}. ${label}`])],
   ["Base FDV", [["projet", "1. Projet"], ["perimetre", "2. Périmètre technique"], ["parametres", "3. Paramètres"],
     ["equipements", "4. Équipements"], ["fdv", "5. Taux et marges"], ["reglages", "6. Réglages"],
     ["recapitulatif", "7. Récapitulatif"], ["exporter", "8. Aperçu et export"], ["aide", "Mode d'emploi"]]
@@ -210,20 +210,23 @@ async function continuerVersFdv() {
   } catch (e) { fin(); document.querySelector("main").insertAdjacentHTML("afterbegin", message("error", e.messages || [e.message])); }
 }
 
-// ------------------------------------------------------------------ barre du haut
-// fdv : page de la Base FDV (sans les étapes ni la liste en cours dans la barre du haut)
+// ------------------------------------------------------------------ menu de gauche et barre du haut
+// « 2. Valider » -> pastille numérotée + libellé
+function htmlLienNav(href, label, actif) {
+  const [, num, texte] = /^(?:(\d+)\. )?(.*)$/.exec(label);
+  return `<a href="${href}" ${actif ? 'aria-current="page"' : ""}>${num ? `<span class="side-num">${num}</span>` : ""}<span>${esc(texte)}</span></a>`;
+}
+// Écran étroit : le menu est une bande horizontale, on y amène la page en cours
+function montreLienActif() {
+  const nav = $(".side"), a = nav && $("[aria-current]", nav);
+  if (a) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;
+}
+// fdv : page de la Base FDV (sans la liste en cours dans la barre du haut)
 async function setupPage(active, title, { fdv = false } = {}) {
   document.title = `${title} · Chiffrage`;
   document.body.prepend(el(`<nav class="side" aria-label="Pages">${NAV.map(([nom, pages]) =>
     `<div class="side-title">${nom}</div>` + pages.map(([href, label]) =>
-      `<a href="${href}" ${href === active + ".html" && !fdv ? 'aria-current="page"' : ""}>${esc(label)}</a>`).join("")).join("")}</nav>`));
-  const idx = PAGES.findIndex(([k]) => k === active);
-  const steps = PAGES.map(([k, href, label], i) => {
-    const state = i === idx ? "current" : (idx >= 0 && i < idx ? "done" : "");
-    const dot = state === "done" ? icon("check") : String(i + 1);
-    return `<li class="${state}"><a href="${href}" ${state === "current" ? 'aria-current="step"' : ""}>` +
-      `<span class="dot">${dot}</span><span>${label}</span></a></li>`;
-  }).join("");
+      htmlLienNav(href, label, href === active + ".html" && !fdv)).join("")).join("")}</nav>`));
   const bar = el(`<header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="index.html">Chiffrage</a>
@@ -232,13 +235,13 @@ async function setupPage(active, title, { fdv = false } = {}) {
             title="Il est enregistré avec chaque validation."></label>
           <label><span>Liste en cours</span><select id="session-select" aria-label="Liste en cours"><option value="">Choisir une liste…</option></select></label>
         </div>
+        ${fdv ? "" : `<button type="button" class="small-btn vers-fdv" id="vers-fdv">Continuer vers la FDV${icon("right")}</button>`}
         <button type="button" class="theme-toggle" id="theme-toggle">${icon("sun", "sun")}${icon("moon", "moon")}</button>
       </div>
-      ${fdv ? "" : `<nav class="stepper-wrap" aria-label="Étapes"><ol class="stepper">${steps}</ol>
-        <button type="button" class="small-btn vers-fdv" id="vers-fdv">Continuer vers la FDV${icon("right")}</button></nav>`}
     </header>`);
   document.body.prepend(bar);
   setupThemeToggle($("#theme-toggle", bar));
+  montreLienActif();
   if (fdv) { $(".who", bar).remove(); return; }
   $("#vers-fdv", bar).addEventListener("click", continuerVersFdv);
   const nameInput = $("#user-name", bar);
@@ -350,7 +353,8 @@ function mountKBlock(container, sid, champs, onSaved) {
   const facteur = b => b.includes("+") ? `(${b.toLowerCase()})` : b.toLowerCase();
   const legende = bases.map(b => champs.filter(c => c.base === b).map(c => c.libelle.replace(" (%)", "")).join(", ")
     + ` : % × ${facteur(b)}`).join(" · ");
-  container.innerHTML = `<section class="k-block" aria-label="Coefficients">
+  container.innerHTML = `<section class="k-block" aria-labelledby="k-titre">
+    <h2 id="k-titre">Coefficients de maintenance</h2>
     <div class="k-grid">${champs.map(c =>
       `<label class="k-field"><span>${esc(c.libelle)}</span>` +
       `<input type="text" inputmode="decimal" autocomplete="off" data-k="${esc(c.cle)}" value="${esc(kAffiche(c.pourcentage))}"></label>`

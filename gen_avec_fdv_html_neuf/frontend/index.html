@@ -10,11 +10,13 @@
 <body>
 <main>
   <div class="page-head">
-    <h1>Correspondance des équipements</h1>
-    <p class="help">Pour chaque équipement d'une liste client, l'outil retrouve l'équipement correspondant dans notre
-      base de gammes de maintenance. Suivez les 4 étapes.</p>
+    <h1>Chiffrage</h1>
+    <p class="help">De la liste d'équipements du client au prix de vente, en deux parties.</p>
   </div>
 
+  <div id="current"></div>
+
+  <h2>Matching : retrouver les équipements dans la base</h2>
   <div class="steps">
     <a class="step" href="importer.html"><div class="t"><span class="dot">1</span>Importer</div><div class="muted">Déposez le fichier du client.</div></a>
     <a class="step" href="valider.html"><div class="t"><span class="dot">2</span>Valider</div><div class="muted">Acceptez les lignes sûres, puis vérifiez les autres une par une.</div></a>
@@ -22,7 +24,12 @@
     <a class="step" href="resultats.html"><div class="t"><span class="dot">4</span>Résultats</div><div class="muted">Téléchargez le fichier final et faites apprendre l'outil.</div></a>
   </div>
 
-  <div id="current"></div>
+  <h2>Base FDV : calculer le prix</h2>
+  <div class="steps">
+    <a class="step" href="fdv.html#projet"><div class="t">Décrire l'affaire</div><div class="muted">Projet, périmètre technique, paramètres.</div></a>
+    <a class="step" href="fdv.html#equipements"><div class="t">Chiffrer</div><div class="muted">Équipements, taux et marges, réglages.</div></a>
+    <a class="step" href="fdv.html#recapitulatif"><div class="t">Contrôler et exporter</div><div class="muted">Récapitulatif, puis fichier Excel et PDF.</div></a>
+  </div>
   <p id="no-user" class="muted hidden">Indiquez votre nom en haut de la page : il sera enregistré avec vos validations.</p>
 </main>
 <script src="js/common.js"></script>

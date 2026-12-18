@@ -1,10 +1,11 @@
 {
  "format": "chiffrage-fdv",
  "version": 2,
- "id": "c8833315a21b",
+ "id": "aeb52ec478aa",
  "session_id": "test_5_2026-12-03_2",
  "cellules": {
-  "FDV!C6": "test 5"
+  "FDV!C6": "test 5",
+  "Info CDC!J20": "=Niveau3"
  },
  "lignes": [
   [
@@ -1196,5 +1197,5 @@
    "Base"
   ]
  ],
- "modifie_le": "2026-12-17T15:33:55"
+ "modifie_le": "2026-12-18T11:11:43"
 }

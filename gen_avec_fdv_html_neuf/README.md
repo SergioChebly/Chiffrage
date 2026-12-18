@@ -34,7 +34,7 @@ les deux peuvent être lancés en même temps.)
 1. **Matching** : comme dans l'outil sans FDV. « Continuer vers la FDV » est disponible à chaque étape :
    **le matching n'a pas besoin d'être fini**. Les lignes pas encore validées arrivent avec la décision « Non validé »
    et ne sont pas chiffrées.
-2. **Base FDV**, en 8 étapes (menu de gauche ou barre d'étapes ; « Suivant » / « Précédent » en bas de page, et on
+2. **Base FDV**, en 8 étapes (menu de gauche ; « Suivant » / « Précédent » en bas de page, et on
    peut aller directement à n'importe quelle étape) :
 
 | Étape | Contenu |
@@ -101,6 +101,13 @@ l'ancien. Un chiffrage = un fichier exporté `Base_FDV_<client>_<date>.xlsx`.
 | `frontend/fdv.html`, `js/app.js`, `css/app.css` | L'application : étapes, formulaires, tableaux, indicateurs en direct |
 | `frontend/js/fdv.js`, `js/moteur.js`, `js/grille.js` | Saisie, enregistrement, annuler ; calcul en direct ; grille de l'aperçu final |
 
+- **Coefficients de maintenance** (Périmètre technique) : chacun se saisit en % ou en heures / an (Info CDC D46:D49).
+  En heures, l'outil en déduit le coefficient (Info CDC F46:F49 = heures / base ; base = préventif, Analyse D11, pour
+  correctif et conduite ; préventif + correctif + conduite, Analyse D27, pour encadrement et GMAO). Les noms K_corr,
+  K_cond, K_enc et K_gmao pointent sur ce coefficient retenu.
+- **Effectif** (Taux et marges, carte « Effectif ») : calculé d'après les heures (Analyse E5 techniciens, E7
+  encadrement, arrondis à la personne supérieure). Un nombre saisi remplace le calcul (↺ pour y revenir) ; il pilote
+  aussi le Matériel (véhicules, outillage, informatique).
 - **Taux et marges** : les libellés (Chef de service, Responsable de site, Technicien 1…) se renomment. Les heures
   calculées (Responsable d'affaires, Responsable de site, Méthode, Technicien 1) peuvent être remplacées par un
   nombre ; le bouton ↺ à côté (ou une case vidée) revient au calcul. Les taux horaires sont pré-remplis avec des
