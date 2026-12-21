@@ -5,7 +5,10 @@
  "session_id": "test_5_2026-12-03_2",
  "cellules": {
   "FDV!C6": "test 5",
-  "Info CDC!J20": "=Niveau3"
+  "Info CDC!J20": "Non",
+  "Paramètres!B15": "Oui",
+  "Paramètres!B17": "Oui",
+  "Paramètres!C17": 23
  },
  "lignes": [
   [
@@ -1197,5 +1200,5 @@
    "Base"
   ]
  ],
- "modifie_le": "2026-12-18T11:11:43"
+ "modifie_le": "2026-12-18T11:33:06"
 }
