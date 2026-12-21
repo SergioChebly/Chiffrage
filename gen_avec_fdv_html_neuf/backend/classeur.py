@@ -49,8 +49,14 @@ def case_niveau(feuille, ligne, col) -> bool:
     return feuille == NIVEAUX and 20 <= ligne <= 29 and 8 <= col <= 11
 
 
-REMPLACABLES = {"FDV": ("I12", "I15", "I20", "C31"),  # heures/an calculées que le chiffreur peut remplacer
-                "Analyse": ("E5", "E7")}  # effectif arrondi (opérationnels, encadrement)
+# Cellules calculées que le chiffreur peut remplacer par un nombre (la formule revient avec ↺).
+REMPLACABLES = {
+    "FDV": ("I12", "I15", "I20", "C31",                      # heures/an calculées
+            "J11", "J12", "J15", "J16", "J17", "J20", "J21", "J22", "J23", "J26", "J27",  # taux (grille Agences)
+            *(f"E{r}" for r in range(31, 45)),                # taux équipe + IPD (E44)
+            "B72", "F73",                                     # MCO, FGx de l'agence
+            "G55", "G57", "G60"),                             # heures véhicules, semaines d'astreinte
+    "Analyse": ("E5", "E7")}                                  # effectif arrondi (opérationnels, encadrement)
 
 
 def case_remplacable(feuille_, adresse) -> bool:
@@ -270,7 +276,7 @@ def modele() -> dict:
                 "noms": {n: d.attr_text for n, d in wb.defined_names.items()},
                 "import": [[get_column_letter(i), t] for i, t in enumerate(entetes, 1)
                            if get_column_letter(i) not in IMPORT_JAMAIS],
-                "lignes_max": LIGNES_MAX})
+                "lignes_max": LIGNES_MAX, "remplacables": {k: list(v) for k, v in REMPLACABLES.items()}})
             _cache["feuilles"] = feuilles
             wb.close()
         return _cache["modele"]

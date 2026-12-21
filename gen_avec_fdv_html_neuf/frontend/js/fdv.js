@@ -24,8 +24,8 @@ function origine(cle) {  // ce que contient la cellule tant que l'utilisateur n'
 }
 const contenu = cle => cle in E.ch.cellules ? E.ch.cellules[cle] : origine(cle);
 // Heures/an calculées de la FDV qu'on peut remplacer par un nombre (vide : retour au calcul). Même liste que classeur.py.
-const REMPLACABLES = { FDV: ["I12", "I15", "I20", "C31"], Analyse: ["E5", "E7"] };
-const remplacable = (nom, a) => (REMPLACABLES[nom] || []).includes(a);
+// Liste fournie par le serveur (classeur.REMPLACABLES).
+const remplacable = (nom, a) => ((E.modele && E.modele.remplacables || {})[nom] || []).includes(a);
 const formuleOrigine = (nom, a) => (feuille(nom).cellules[a] || [])[2];
 function verrouillee(nom, l, c) {
   const a = adresse(l, c), x = feuille(nom).cellules[a];
@@ -38,7 +38,7 @@ function chargeMatching() {
   E.ch.lignes.forEach((ligne, i) => E.modele.import.forEach(([col], k) => { E.matching[`${EQUIPEMENTS}!${col}${i + 2}`] = ligne[k]; }));
 }
 function construitMoteur() {
-  Moteur.formulesAutorisees = new Set(Object.entries(REMPLACABLES).flatMap(([n, as]) => as.map(a => formuleOrigine(n, a))));
+  Moteur.formulesAutorisees = new Set(Object.entries(E.modele.remplacables || {}).flatMap(([n, as]) => as.map(a => formuleOrigine(n, a))));
   E.moteur = new Moteur(E.modele, [...new Set([...Object.keys(E.matching), ...Object.keys(E.ch.cellules)])], contenu);
 }
 
@@ -172,11 +172,15 @@ function rejoue(de, vers, sens) {
   const x = de.pop();
   if (!x) return;
   vers.push(x);
-  if (x.vue && x.vue !== E.vue) {  // retour à l'étape (et à l'onglet) où la saisie a été faite
+  const autreOnglet = x.vue === "reglages" && x.onglet !== E.onglet;
+  if (x.vue && (x.vue !== E.vue || autreOnglet)) {  // retour à l'étape (et à l'onglet) où la saisie a été faite
     E.onglet = x.onglet || E.onglet;
     history.replaceState(null, "", "#" + x.vue); ouvreEtape(x.vue);
   }
   applique(x[sens]);
+  if (E.vue === "reglages" && E.onglet === "prestations") {  // des lignes du catalogue ont pu apparaître ou disparaître
+    rendPrestations($("#reglage")); rafraichitApp();
+  }
 }
 const annule = () => rejoue(E.annuler, E.refaire, "avant");
 const refait = () => rejoue(E.refaire, E.annuler, "apres");
@@ -215,7 +219,7 @@ function avis(txt) {
   e.textContent = txt; e.classList.add("on");
   clearTimeout(_avis); _avis = setTimeout(() => e.classList.remove("on"), Math.max(4000, txt.length * 60));
 }
-const titre = () => `${E.feuille || "Exporter"} · ${contenu("FDV!C6") || "Base FDV"}`;
+const titre = () => `${(etapeDe(E.vue) || { titre: "Mode d'emploi" }).titre} · ${contenu("FDV!C6") || "Base FDV"}`;
 
 // ------------------------------------------------------------------ feuille affichée
 function montreCellule() {
@@ -273,7 +277,6 @@ function marqueNav(cle) {
   document.querySelectorAll(".side a").forEach(a => {
     if (a.getAttribute("href") === "fdv.html#" + cle) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  montreLienActif();
 }
 function route() {
   const cle = location.hash.slice(1) || "recapitulatif";

@@ -6,9 +6,10 @@
  "cellules": {
   "FDV!C6": "test 5",
   "Info CDC!J20": "Non",
-  "Paramètres!B15": "Oui",
   "Paramètres!B17": "Oui",
-  "Paramètres!C17": 23
+  "Paramètres!C17": 23,
+  "FDV!O3": "SE1573",
+  "FDV!J20": 52
  },
  "lignes": [
   [
@@ -1200,5 +1201,5 @@
    "Base"
   ]
  ],
- "modifie_le": "2026-12-18T11:33:06"
+ "modifie_le": "2026-12-21T10:24:57"
 }

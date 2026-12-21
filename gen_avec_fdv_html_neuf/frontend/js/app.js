@@ -20,12 +20,12 @@ const valeur = cle => E.moteur.lire(cle);
 const champ = (cle, label, o = {}) => ({ t: "champ", cle, label, ...o });
 const calc = (cle, label, fmt) => ({ t: "calc", cle, label, fmt });
 const bloc = (titre, items, o = {}) => ({ t: "form", titre, items, ...o });
-const groupe = titre => ({ t: "groupe", titre });  // intertitre d'une étape longue, repris dans le sommaire
 
 // Cellule d'un tableau : formule -> valeur calculée ; vide sans « saisie » -> rien ; sinon champ
 function cellule(nom, a, label, o = {}) {
   const x = feuille(nom).cellules[a], cle = `${nom}!${a}`;
-  if (x && x[2] && remplacable(nom, a)) return champ(cle, label, { kind: "nombre", unite: "h", compact: true, remplacable: true });
+  if (x && x[2] && remplacable(nom, a))
+    return champ(cle, label, { kind: o.kind || "nombre", unite: o.kind ? o.unite : (o.unite || "h"), compact: true, remplacable: true });
   if ((x && x[2]) || (o.lecture && x && typeof x[0] === "number")) return calc(cle, label, o.fmt);
   if (o.lecture || ((!x || x[0] === null || x[0] === undefined) && !o.saisie)) return { t: "texte", s: x && x[0] != null ? String(x[0]) : "" };
   return champ(cle, label, { kind: o.kind, unite: o.unite, options: o.options, compact: true });
@@ -41,7 +41,7 @@ function tableau(titre, nom, lignes, lib, cols, o = {}) {
       else {
         const txt = texteT(nom, lib + r), x = feuille(nom).cellules[lib + r];
         tete = (x && x[2]) ? calc(`${nom}!${lib}${r}`, "", "texte")
-          : o.libellesSaisis ? champ(`${nom}!${lib}${r}`, `Libellé, ligne ${r}`, { kind: "texte", compact: true, placeholder: "Libellé" })
+          : o.libellesSaisis ? champ(`${nom}!${lib}${r}`, `Libellé, ligne ${r}`, { kind: "texte", compact: true, placeholder: o.roles ? "Rôle (liste)" : "Libellé", liste: o.roles })
           : txt ? { t: "texte", s: txt }
           : { t: "texte", s: "" };
       }
@@ -63,6 +63,11 @@ function etapeProjet() {
       f("C3", "Service porteur", { kind: "texte" }), f("C4", "Date de remise", { kind: "date" }),
       f("C5", "Numéro Salesforce", { kind: "texte" }), { t: "marche" },
       f("L4", "OP", { kind: "texte" }), f("L5", "Commercial", { kind: "texte" })]),
+    bloc("Agence", [
+      f("O3", "Code d'agence", { kind: "choix", options: agences() }),
+      calc("FDV!P3", "Chef de département", "texte"), calc("FDV!Q3", "Secteur", "texte"),
+      calc("FDV!B72", "MCO de l'agence", "pct"), calc("FDV!F73", "FGx", "pct")],
+      { aide: "Le code remplit le chef de département, le secteur, MCO, FGx, IPD et tous les taux horaires (feuille Agences du template)." }),
     bloc("Contrat", [
       c("C8", "Durée du contrat", { kind: "nombre", unite: "ans" }), c("C9", "Date de début", { kind: "date" }),
       c("C10", "Site", { kind: "segments", options: ["Posté", "Itinérance"] }),
@@ -92,7 +97,7 @@ function etapePerimetre() {
           { ...calc(`${S.CDC}!G${r}`, "Soit", "h"), si: [d, "%"] },
           c(`E${r}`, `Heures de ${nom.toLowerCase()} par an`, { kind: "nombre", unite: "h / an", si: [d, "Heures"] }),
           { ...calc(`${S.CDC}!F${r}`, `Soit, en % de ${base.toLowerCase()}`, "pct"), si: [d, "Heures"] }];
-      }), { disposition: "coefs", aide: "Pour chaque coefficient, choisissez de le saisir en % ou directement en heures par an. En heures, l'outil en déduit le % équivalent." }),
+      }), { aide: "Pour chaque coefficient, choisissez de le saisir en % ou directement en heures par an. En heures, l'outil en déduit le % équivalent." }),
     bloc("Traitement d'eau et analyses", [35, 36, 37].map(r => c(`C${r}`, texteT(S.CDC, `B${r}`), { kind: "nombre", unite: "fois / an" }))),
     bloc("Remplacement des filtres", [41, 42, 43, 44].map(r => c(`C${r}`, texteT(S.CDC, `B${r}`), { kind: "nombre", unite: "fois / an" }))),
     bloc("Demandes d'intervention et pièces", [
@@ -128,9 +133,8 @@ function etapeFdv() {
   const bilan = r => bloc(null, [k(`K${r}`, "Total", "eur"), k(`M${r}`, "Revient", "eur"), k(`N${r}`, "Vente", "eur")], { disposition: "totaux" });
   const equipe = [["Quantité (h)", "C", saisieNb], ["Taux horaire", "E", saisieEur], ["Produit", "F", { fmt: "eur" }]];
   return [
-    groupe("Prix et marges"),
     bloc("Prix de vente", [k("M75", "Prix de vente total HT", "eur"), k("M71", "Dépenses directes", "eur"),
-      k("M76", "MCO", "eur"), k("M77", "MB", "eur"), k("I72", "Prise en charge", "eur"), k("N9", "Coefficient de vente", "num")],
+      k("M76", "MCO", "eur"), k("M77", "MB", "eur"), k("I73", "FGx", "eur"), k("I72", "Prise en charge", "eur"), k("N9", "Coefficient de vente", "num")],
       { disposition: "indicateurs" }),
     bloc("Effectif", [
       champ("Analyse!E5", "Techniciens (opérationnels + GMAO)", { kind: "nombre", unite: "pers.", remplacable: true }),
@@ -138,27 +142,33 @@ function etapeFdv() {
       calc("Analyse!E8", "Effectif total", "ent"),
       calc("Analyse!D8", "ETP calculés (avant arrondi)", "etp")],
       { aide: "Calculé d'après les heures (arrondi à la personne supérieure). Saisissez un autre nombre si besoin ; ↺ revient au calcul. Il fixe aussi les véhicules, outillage et informatique dans Matériel." }),
-    bloc("Marges et majoration", [f("B72", "MCO", { kind: "pct" }), f("B73", "MB", { kind: "pct" }),
+    bloc("Marges et majoration", [f("B72", "MCO (agence)", { kind: "pct", remplacable: true }), f("B73", "MB", { kind: "pct" }),
+      f("F73", "FGx (agence)", { kind: "pct", remplacable: true }),
       k("B74", "MB + MCO", "pct"), k("F72", "Prise en charge (% CA P2, voir Paramètres)", "pct"),
       f("N3", "Majoration des taux", { kind: "nombre" })]),
     bloc("Bordereau de prix (BPU)", [f("J3", "Métiers", { kind: "texte" }), f("J4", "Marge BPU", { kind: "nombre" }),
       f("J5", "Coefficient sous-traitance BPU", { kind: "nombre" })]),
-    groupe("Personnel (A à E)"),
-    tableau("A · Personnel d'encadrement", s, [11, 12], "C", heures, { libellesSaisis: true }), bilan(13),
-    tableau("B · Personnel maîtrise de site", s, [15, 16, 17], "C", heures, { libellesSaisis: true }), bilan(18),
-    tableau("C · Personnel méthode et pôle technique", s, [20, 21, 22, 23], "C", heures, { libellesSaisis: true }), bilan(24),
-    tableau("D · Dépannage, astreinte, curatif", s, [26, 27], "C", heures, { libellesSaisis: true }), bilan(28),
+    { t: "html", html: datalistRoles() },
+    tableau("A · Personnel d'encadrement", s, [11, 12], "C", heures, { libellesSaisis: true, roles: true,
+      aide: "Choisissez le rôle dans la liste : le taux vient de la grille de l'agence (« Sur MCO » = 0 €). ↺ revient au taux de la grille." }), bilan(13),
+    tableau("B · Personnel maîtrise de site", s, [15, 16, 17], "C", heures, { libellesSaisis: true, roles: true,
+      aide: "« Manager de sites (auto) » : Manager de sites 1 si le site dépasse 4 ETP, sinon Manager de sites 2." }), bilan(18),
+    tableau("C · Personnel méthode et pôle technique", s, [20, 21, 22, 23], "C", heures, { libellesSaisis: true, roles: true }), bilan(24),
+    tableau("D · Dépannage, astreinte, curatif", s, [26, 27], "C", heures, { libellesSaisis: true, roles: true }), bilan(28),
     bloc("E · Personnel maintenance", [f("I29", "Amplitude", { kind: "texte" }), f("K29", "Jours", { kind: "texte" })]),
-    tableau("Équipe postée", s, [31, 32, 33, 34, 35, 36, 37, 38], "D", equipe, { libellesSaisis: true }),
-    tableau("Équipe itinérante", s, [39, 40, 41, 42, 43, 44], "D", equipe, { libellesSaisis: true }),
-    bloc("Total du personnel", [k("C45", "Heures", "h"), k("F45", "Total", "eur"), k("M45", "Revient", "eur"), k("N45", "Vente", "eur"),
+    tableau("Équipe postée", s, [31, 32, 33, 34, 35, 36, 37, 38], "D", equipe, { libellesSaisis: true, roles: true }),
+    tableau("Équipe itinérante", s, [39, 40, 41, 42, 43, 44], "D", equipe, { libellesSaisis: true, roles: true }),
+    bloc(null, [k("C45", "Heures", "h"), k("F45", "Total", "eur"), k("M45", "Revient", "eur"), k("N45", "Vente", "eur"),
       k("K43", "Taux moyen œuvrant", "eur"), k("K44", "Taux avec encadrement", "eur"), k("K33", "A + B + C + D + E", "eur")], { disposition: "totaux" }),
-    groupe("Fournitures et frais (G à K)"),
     tableau("G · Fournitures", s, [47, 48, 49, 50], "C", montant, { libellesSaisis: true }), bilan(51),
-    tableau("H · Matériel, outillage, véhicules", s, [53, 54, 55, 56, 57], "C", montant, { libellesSaisis: true }), bilan(58),
-    tableau("J · Divers, frais", s, [60, 61, 62, 63, 64], "C", montant, { libellesSaisis: true }), bilan(65),
+    tableau("H · Matériel, outillage, véhicules", s, [53, 54], "C", montant, { libellesSaisis: true }),
+    tableau("Véhicules (grille agence, € par heure)", s, [55, 56, 57], "C", [["Heures / an", "G", { saisie: true, kind: "nombre", unite: "h" }],
+      ["€ / h", "H", { fmt: "eur" }], ["Montant", "K", { fmt: "eur" }]],
+      { aide: "Véhicule de fonction : heures du responsable d'affaires. VUL électrique : heures des techniciens si le site est itinérant. ↺ revient à ces heures." }), bilan(58),
+    tableau("J · Divers, frais", s, [60], "C", [["Semaines", "G", { kind: "nombre", unite: "sem." }], ["Prime / semaine", "H", { fmt: "eur" }], ["Montant", "K", { fmt: "eur" }]],
+      { aide: "Astreinte : 52 semaines si des demandes d'astreinte sont prévues (Projet ou Périmètre), sinon 0." }),
+    tableau(null, s, [61, 62, 63, 64], "C", montant, { libellesSaisis: true }), bilan(65),
     tableau("K · Sous-traitance", s, [67, 68, 69], "C", montant, { libellesSaisis: true }), bilan(70),
-    groupe("P2 et P5"),
     bloc("Part P5", [f("D84", "P5 en % du volume P2", { kind: "pct" }), f("H84", "MB sur le P5", { kind: "pct" })]),
     tableau("Volume et prix de vente P2 / P5", s, [83, 84], "E", [["Volume PR (hors MCO)", "F", { fmt: "eur" }],
       ["MCO", "G", { fmt: "pct" }], ["MB", "H", { fmt: "pct", lecture: true }], ["Total", "I", { fmt: "eur" }]], { total: [85] }),
@@ -168,22 +178,18 @@ function etapeFdv() {
 function hypotheses() {
   const s = S.HYP, t = (titre, rows, cols, o) => tableau(titre, s, rows, "A", cols, o), prix = [["Prix", "B", { kind: "eur" }]];
   return [
-    groupe("Temps et effectifs"),
     t("Heures productives par personne (ETP)", [5, 6, 7], [["Réel SPIE (h)", "B", { kind: "nombre" }], ["Affichage client (h)", "C", { kind: "nombre" }]]),
     t("Sous-traitance", [20, 21], [["Ratio", "B", { kind: "pct" }], ["Heures / an", "C", { fmt: "h" }]]),
     t("Demandes d'intervention (correctif)", [25, 26, 27, 28], [["Valeur", "B", saisieNb]]),
     t("Autres temps", [32, 33, 34, 35], [["Heures / an", "B", saisieNb], ["Lié à", "C", { saisie: true, kind: "texte" }]], { libellesSaisis: true }),
-    groupe("Accords-cadres et prix"),
     t("Accords-cadres : traitement d'eau et analyses", [40, 41, 42, 43, 44], prix),
     t("Accords-cadres : plomberie et protection incendie", [47, 48, 49, 50, 51, 52], prix),
     t("Accords-cadres : filtres", [55, 56, 57, 58, 59, 60], prix),
     t("Points lumineux et BAES", [63, 64, 65, 66, 67, 68], [["Prix unitaire", "B", { kind: "eur" }], ["Durée de vie (ans)", "C", { kind: "nombre" }], ["€ / an", "D", { fmt: "eur" }]]),
-    groupe("Quart technique"),
     t("Quart technique : jours par an", [73, 74, 75], [["Jours ouvrés", "B", {}], ["Samedis", "C", { kind: "nombre" }], ["Dimanches", "D", { kind: "nombre" }], ["Jours fériés", "E", {}]]),
     t("Quart technique : prime par prise de quart", [78, 79, 80], [["Jours ouvrés", "B", { kind: "eur" }], ["Samedis", "C", { kind: "eur" }],
       ["Dimanches", "D", { kind: "eur" }], ["Jours fériés", "E", { kind: "eur" }], ["Total / an", "F", { fmt: "eur" }]]),
     t("Quart technique : effectif", [82, 83, 84], [["Valeur", "B", { kind: "nombre" }]]),
-    groupe("Groupes froids et ratios"),
     t("Groupes froids", [90, 91, 92, 93, 94], [["Fréquence", "B", { saisie: true, kind: "texte" }], ["Temps annuel", "C", { saisie: true, kind: "texte" }],
       ["CHS véhicule et outillé", "D", saisieEur], ["Pièces et conso / an", "E", saisieEur]]),
     tableau("Autres ratios", s, Array.from({ length: 22 }, (_, i) => 99 + i), r => ({ t: "texte", s: texteT(s, `A${r}`) || (r > 100 && r < 103 ? texteT(s, "A100") : "") }),
@@ -316,8 +322,8 @@ function htmlChamp(c) {
     saisie = `<select id="${id}" data-cle="${cle}" data-kind="${kind}"${fixes} aria-label="${attr(c.label)}"></select>`;
   } else {
     const type = kind === "date" ? "date" : "text", mode = kind === "texte" || kind === "date" ? "" : ' inputmode="decimal"';
-    saisie = `<span class="ch-boite${unite ? " avec-unite" : ""}"${unite ? ` style="--unite:${unite.length}ch"` : ""}><input type="${type}" id="${id}"${mode} data-cle="${cle}" data-kind="${kind}" ` +
-      `aria-label="${attr(c.label)}" placeholder="${attr(c.placeholder || "")}" autocomplete="off" spellcheck="false">` +
+    saisie = `<span class="ch-boite${unite ? " avec-unite" : ""}"><input type="${type}" id="${id}"${mode} data-cle="${cle}" data-kind="${kind}" ` +
+      `aria-label="${attr(c.label)}" placeholder="${attr(c.placeholder || "")}" autocomplete="off" spellcheck="false"${c.liste ? ' list="dl-roles"' : ""}>` +
       (unite ? `<span class="ch-unite">${esc(unite)}</span>` : "") + `</span>`;
   }
   const calcul = c.remplacable ? `<button type="button" class="ch-calcul" data-calcul="${cle}" title="Revenir à la valeur calculée" aria-label="Revenir à la valeur calculée">${icon("undo")}</button>` : "";
@@ -341,45 +347,18 @@ function htmlCelluleTable(c) {
   if (c.t === "calc") return `<td class="nb"><output data-calc="${attr(c.cle)}" data-fmt="${attr(c.fmt || "")}"></output></td>`;
   return `<td class="in">${htmlChamp(c)}</td>`;
 }
-// Blocs d'une étape : le total qui suit un tableau s'affiche au pied de ce tableau, dans la même carte
-function htmlBlocs(blocs) {
-  const out = [];
-  for (let i = 0; i < blocs.length; i++) {
-    const b = blocs[i], suivant = blocs[i + 1];
-    if (b.t === "table" && suivant && suivant.t === "form" && suivant.disposition === "totaux" && !suivant.titre) {
-      out.push(htmlBloc({ ...b, pied: suivant.items })); i++;
-    } else out.push(htmlBloc(b));
-  }
-  return out.join("");
-}
-// Sommaire d'une étape longue : ses groupes, sinon ses cartes toujours visibles. Des boutons : le # de l'adresse sert aux étapes.
-function rendSommaire(racine) {
-  const groupes = [...racine.querySelectorAll(".groupe")];
-  const cibles = groupes.length ? groupes : [...racine.querySelectorAll(":scope > .carte:not([data-si]) > h2")];
-  if (cibles.length < 4) return;
-  const nav = el(`<nav class="sommaire" aria-label="Dans cette page">${cibles.map((c, i) =>
-    `<button type="button" data-i="${i}">${esc(c.textContent)}</button>`).join("")}</nav>`);
-  nav.addEventListener("click", e => {
-    const b = e.target.closest("button"), c = b && cibles[+b.dataset.i];
-    if (!c) return;
-    c.tabIndex = -1;
-    c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    c.focus({ preventScroll: true });
-  });
-  racine.prepend(nav);
-}
 function htmlBloc(b) {
-  if (b.t === "groupe") return `<h2 class="groupe">${esc(b.titre)}</h2>`;
   const si = b.si ? ` data-si="${attr(b.si[0])}" data-si-v="${attr(b.si[1])}"` : "";
   if (b.t === "form") {
-    const cls = { puces: "puces-grille", totaux: "totaux", coefs: "champs coefs", indicateurs: "indicateurs" }[b.disposition] || "champs";
+    const cls = { puces: "puces-grille", totaux: "totaux", indicateurs: "indicateurs" }[b.disposition] || "champs";
     return `<section class="carte${b.titre ? "" : " sans-titre"}"${si}>${b.titre ? `<h2>${esc(b.titre)}</h2>` : ""}${b.aide ? `<p class="carte-aide">${esc(b.aide)}</p>` : ""}
       <div class="${cls}">${b.items.map(htmlItem).join("")}</div></section>`;
   }
+  if (b.t === "html") return b.html;
   if (b.t === "table") {
-    return `<section class="carte"${si}><h2>${esc(b.titre)}</h2>${b.aide ? `<p class="carte-aide">${esc(b.aide)}</p>` : ""}
+    return `<section class="carte"${si}>${b.titre ? `<h2>${esc(b.titre)}</h2>` : ""}${b.aide ? `<p class="carte-aide">${esc(b.aide)}</p>` : ""}
       <div class="tab-wrap"><table class="tab"><thead><tr>${b.colonnes.map((c, i) => `<th${i ? ' class="nb"' : ""}>${esc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${b.lignes.map(l => `<tr${l.total ? ' class="total"' : ""}>${l.cells.map(htmlCelluleTable).join("")}</tr>`).join("")}</tbody></table></div>${b.pied ? `<div class="totaux pied">${b.pied.map(htmlItem).join("")}</div>` : ""}</section>`;
+      <tbody>${b.lignes.map(l => `<tr${l.total ? ' class="total"' : ""}>${l.cells.map(htmlCelluleTable).join("")}</tr>`).join("")}</tbody></table></div></section>`;
   }
   if (b.t === "niveaux") return htmlNiveaux();
   return "";
@@ -410,7 +389,7 @@ function rafraichitChamp(e) {
       actuel = String(contenuX)[0] === "=" ? auto : contenuX;
     } else {
       const liste = e._options || (e._options = e.dataset.options ? JSON.parse(e.dataset.options) : optionsDe({ cle }));
-      opts = [["", "—"], ...liste.map(o => [o, o])];
+      opts = [["", "—"], ...liste.map(o => Array.isArray(o) ? o : [o, o])];
       actuel = valeur(cle) ?? "";
     }
     const html = opts.map(([v, t]) => `<option value="${attr(v)}"${String(v) === String(actuel) ? " selected" : ""}>${esc(t)}</option>`).join("");
@@ -422,9 +401,15 @@ function rafraichitChamp(e) {
   const { nom, a } = infoCel(cle), calcule = remplacable(nom, a) && String(contenu(cle))[0] === "=";
   if (document.activeElement !== e) {
     const v = valeur(cle);
-    e.value = enTexte(calcule && typeof v === "number" ? Math.round(v * 100) / 100 : v, kind);  // calcul : 2 décimales à l'écran
+    const pas = kind === "pct" ? 1e4 : 100;  // calcul : 2 décimales à l'écran (en % : 12,61 %)
+    e.value = enTexte(calcule && typeof v === "number" ? Math.round(v * pas) / pas : v, kind);
   }
-  if (remplacable(nom, a)) e.closest(".ch")?.classList.toggle("force", !calcule);
+  if (remplacable(nom, a)) {
+    const ch = e.closest(".ch"), mco = calcule && valeur(cle) === "Sur MCO";
+    ch?.classList.toggle("force", !calcule);
+    ch?.classList.toggle("sur-mco", mco);  // taux « Sur MCO » de la grille : case vide + petite mention
+    if (mco && document.activeElement !== e) e.value = "";
+  }
 }
 const nomA = cle => { const { nom, a } = infoCel(cle); return [nom, a]; };
 
@@ -456,7 +441,7 @@ function rafraichitApp() {
   document.querySelectorAll("#vue-app [data-si]").forEach(e => { e.hidden = valeur(e.dataset.si) !== e.dataset.siV; });
   conseils();
   majSuggestions();
-  if (E.vue === "equipements") majEquipementsVue();
+  if (E.vue === "equipements") { majEquipementsVue(); $("#vue-app")._dessine?.(); }
   if (E.vue === "recapitulatif") majGraphiques();
   majIndicateurs();
 }
@@ -472,6 +457,10 @@ function brancheFormulaires(racine) {
     try { v = depuisTexte(t.value, kind); } catch (err) { avis(err.message); t.classList.add("refus"); return; }
     t.classList.toggle("refus", !saisitCle(cle, v));
     rafraichitChamp(t);
+  });
+  racine.addEventListener("focusout", e => {  // champ quitté : valeur remise en forme (« 9,50 % » -> 9,5 ; case vidée -> calcul)
+    const t = e.target;
+    if (t.tagName === "INPUT" && t.dataset.cle && !t.classList.contains("refus")) rafraichitChamp(t);
   });
   racine.addEventListener("keydown", e => {
     if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.dataset.cle) { e.preventDefault(); e.target.blur(); }
@@ -522,6 +511,7 @@ function rendEquipements(vue) {
           <a class="btn small-btn" href="importer.html">Aller au matching</a></div>`}
       <div class="eq-actions"><a class="btn small-btn" href="valider.html">${icon("left")}Retour au matching</a></div>
     </section>`;
+  vue._dessine = null;
   if (!n) { majIndicateurs(); return; }
   let filtre = "", etat = "tous";
   const corps = $("#eq-corps"), lignes = [];
@@ -544,9 +534,7 @@ function rendEquipements(vue) {
     const b = e.target.closest("[role=radio]"); if (!b) return;
     etat = b.dataset.v; $("#eq-etat").querySelectorAll("[role=radio]").forEach(x => x.setAttribute("aria-checked", x === b)); dessine();
   });
-  vue._dessine = dessine;
-  dessine();
-  majEquipementsVue();
+  vue._dessine = dessine;  // redessinée par rafraichitApp : une suggestion ou un « annuler » change l'état des lignes
 }
 function majEquipementsVue() {
   const zone = $("#eq-compteurs");
@@ -572,7 +560,7 @@ function rendReglages(vue) {
   });
   const zone = $("#reglage");
   if (E.onglet === "prestations") rendPrestations(zone);
-  else { zone.innerHTML = htmlBlocs(E.onglet === "materiel" ? materiel() : hypotheses()); rendSommaire(zone); }
+  else zone.innerHTML = (E.onglet === "materiel" ? materiel() : hypotheses()).map(htmlBloc).join("");
 }
 
 // Prestations : catalogue en lignes (A ID service … H détail), jusqu'à la ligne 2000
@@ -628,11 +616,14 @@ function rendRecap(vue) {
     </div>
     <section class="carte"><h2>Contrôles avant envoi</h2><div id="manques"></div><div class="controles" id="controles"></div></section>
     <details class="carte detail"><summary><h2>Détail des heures (Analyse)</h2></summary>${analyse().map(htmlBloc).join("")}</details>`;
+  dessineGraphiques();
+}
+function dessineGraphiques() {
   graphiques.forEach(g => g.destroy());
   const sombre = document.documentElement.dataset.theme === "dark", texte = sombre ? "#E4E7EE" : "#1A1F2B", grille = sombre ? "#2A3140" : "#E3E6EC";
   const options = { responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
-    plugins: { legend: { position: "bottom", labels: { color: texte, boxWidth: 12, font: { size: 12 } } },
-      tooltip: { callbacks: { label: c => `${c.label} : ${formate(c.parsed.y ?? c.parsed, c.chart.canvas.id === "g-etp" ? FMT.etp : FMT.h)}` } } } };
+    plugins: { legend: { position: "right", labels: { color: texte, boxWidth: 12, font: { size: 12 } } },
+      tooltip: { callbacks: { label: c => `${c.label} : ${formate(typeof c.parsed === "number" ? c.parsed : c.parsed.x, c.chart.canvas.id === "g-etp" ? FMT.etp : FMT.h)}` } } } };
   graphiques = [
     new Chart($("#g-etp"), { type: "doughnut", data: { labels: [], datasets: [{ data: [], backgroundColor: PALETTE, borderWidth: 0 }] }, options: { ...options, cutout: "62%" } }),
     new Chart($("#g-lots"), { type: "doughnut", data: { labels: [], datasets: [{ data: [], backgroundColor: PALETTE, borderWidth: 0 }] }, options: { ...options, cutout: "62%" } }),
@@ -642,6 +633,9 @@ function rendRecap(vue) {
   ];
   majGraphiques();
 }
+// Les couleurs des graphiques sont fixées à leur création : on les refait quand le thème change
+new MutationObserver(() => { if (E.vue === "recapitulatif" && $("#g-etp")) dessineGraphiques(); })
+  .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 function majGraphiques() {
   if (!$("#g-etp")) return;
   const etp = [27, 28, 29].map(l => [texteT(S.REC, `B${l}`), Number(valeur(`${S.REC}!C${l}`)) || 0]);
@@ -687,8 +681,10 @@ function majIndicateurs() {
 
 // ------------------------------------------------------------------ navigation entre étapes
 function etapeDe(cle) { return ETAPES.find(e => e.cle === cle); }
-function rendNavBas() {  // les étapes elles-mêmes sont dans le menu de gauche
+function rendEtapes() {
   const i = ETAPES.findIndex(e => e.cle === E.vue);
+  $("#etapes").innerHTML = `<ol>${ETAPES.map((e, k) => `<li class="${k === i ? "courante" : ""}"><a href="#${e.cle}"${k === i ? ' aria-current="step"' : ""}>
+    <span class="num">${k + 1}</span><span class="tt">${esc(e.titre)}</span></a></li>`).join("")}</ol>`;
   const prec = ETAPES[i - 1], suiv = ETAPES[i + 1];
   $("#nav-bas").innerHTML = (prec ? `<a class="btn small-btn" href="#${prec.cle}">${icon("left")}${esc(prec.titre)}</a>` : "<span></span>") +
     (suiv ? `<a class="btn primary btn-suivant" href="#${suiv.cle}">Suivant : ${esc(suiv.titre)}${icon("right")}</a>` : "");
@@ -697,9 +693,12 @@ function ouvreEtape(cle) {
   const e = etapeDe(cle);
   if (!e) { location.hash = "projet"; return; }
   E.vue = cle;
-  rendNavBas();
-  marqueNav(cle);
-  document.title = `${e.titre} · ${contenu("FDV!C6") || "Base FDV"}`;
+  rendEtapes();
+  document.querySelectorAll('.side a[href^="fdv.html#"]').forEach(a => {
+    if (a.getAttribute("href") === "fdv.html#" + cle) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  montreEtapeCourante();
+  document.title = titre();
   const vue = $("#vue-app");
   if (e.special === "export") {
     vue.hidden = true; $("#tete-etape").hidden = true;
@@ -710,11 +709,11 @@ function ouvreEtape(cle) {
   fermeExport();
   vue.hidden = false;
   $("#tete-etape").hidden = false;
-  $("#tete-etape").innerHTML = `<p class="etape-no">Étape ${ETAPES.indexOf(e) + 1} sur ${ETAPES.length}</p><h1>${esc(e.titre)}</h1><p class="page-sub">${esc(e.sous)}</p>`;
+  $("#tete-etape").innerHTML = `<h1>${esc(e.titre)}</h1><p class="page-sub">${esc(e.sous)}</p>`;
   if (e.special === "equipements") rendEquipements(vue);
   else if (e.special === "reglages") rendReglages(vue);
   else if (e.special === "recap") rendRecap(vue);
-  else { vue.innerHTML = htmlBlocs(e.blocs()); rendSommaire(vue); }
+  else vue.innerHTML = e.blocs().map(htmlBloc).join("");
   if (cle in ETAPES_SUGGESTIONS) vue.insertAdjacentHTML("afterbegin", '<div id="zone-suggestions"></div>');
   rafraichitApp();
   window.scrollTo(0, 0);
@@ -731,10 +730,9 @@ function ouvreAide() {
   $("#vue-app").hidden = false; $("#tete-etape").hidden = false;
   $("#tete-etape").innerHTML = `<h1>Mode d'emploi</h1><p class="page-sub">Repris de la feuille « Mode d'emploi » du modèle.</p>`;
   const f = feuille("Mode d'emploi"), textes = [];
-  for (let l = 1; l <= f.lignes; l++) { const t = texteT("Mode d'emploi", `A${l}`); if (t) textes.push([t, styleDe("Mode d'emploi", `A${l}`).g]); }
-  $("#vue-app").innerHTML = `<section class="carte aide">${textes.map(([t, gras]) => gras ? `<h2>${esc(t)}</h2>` : `<p>${esc(t)}</p>`).join("")}</section>`;
-  marqueNav("aide");
-  $("#nav-bas").innerHTML = `<a class="btn primary" href="#projet">Commencer : ${esc(ETAPES[0].titre)}${icon("right")}</a>`;
+  for (let l = 1; l <= f.lignes; l++) { const t = texteT("Mode d'emploi", `A${l}`); if (t) textes.push(t); }
+  $("#vue-app").innerHTML = `<section class="carte aide">${textes.map(t => `<p>${esc(t)}</p>`).join("")}</section>`;
+  $("#etapes").innerHTML = ""; $("#nav-bas").innerHTML = `<a class="btn primary" href="#projet">Commencer : ${esc(ETAPES[0].titre)}${icon("right")}</a>`;
   majIndicateurs();
 }
 
@@ -852,6 +850,7 @@ function manques() {
   if (vide(v("FDV!C6"))) ajoute("Nom du client", "projet");
   if (vide(v("FDV!C4"))) ajoute("Date de remise", "projet");
   if (vide(v(TYPOLOGIE))) ajoute("Typologie du bâtiment", "projet");
+  if (vide(v("FDV!O3"))) ajoute("Code d'agence (il remplit les taux, MCO, FGx et le chef de département)", "projet");
 
   // lignes du matching
   let sansEq = 0, nonValid = 0, zero = 0, stSansPrix = 0;
@@ -873,9 +872,9 @@ function manques() {
   // taux horaires : des heures sans taux ne coûtent rien
   const lib = (col, r) => texteT("FDV", `${col}${r}`) || String(v(`FDV!${col}${r}`) ?? "") || `ligne ${r}`;
   for (const r of [11, 12, 15, 16, 17, 20, 21, 22, 23, 26, 27])
-    if (nb(v(`FDV!I${r}`)) > 0 && !(nb(v(`FDV!J${r}`)) > 0)) ajoute(`Taux horaire manquant : ${lib("C", r)}`, "fdv");
+    if (nb(v(`FDV!I${r}`)) > 0 && !(nb(v(`FDV!J${r}`)) > 0) && !surMco(v(`FDV!C${r}`))) ajoute(`Taux horaire manquant : ${lib("C", r)} (rôle de la grille ?)`, "fdv");
   for (let r = 31; r <= 44; r++)
-    if (nb(v(`FDV!C${r}`)) > 0 && !(nb(v(`FDV!E${r}`)) > 0)) ajoute(`Taux horaire manquant : ${lib("D", r)} (équipe)`, "fdv");
+    if (nb(v(`FDV!C${r}`)) > 0 && !(nb(v(`FDV!E${r}`)) > 0) && !surMco(v(`FDV!D${r}`))) ajoute(`Taux horaire manquant : ${lib("D", r)} (équipe)`, "fdv");
   if (!(nb(v("FDV!B72")) > 0) && !(nb(v("FDV!B73")) > 0)) ajoute("Marges MCO et MB à 0", "fdv");
 
   // paramètres
@@ -899,4 +898,33 @@ function htmlManques(liste, titre = true) {
   if (!liste.length) return `<div class="manques ok">${tete}<p>${icon("check")}Rien ne manque : toutes les lignes, tous les taux et tous les paramètres choisis sont renseignés.</p></div>`;
   return `<div class="manques ko">${tete}<p class="caption">Le fichier peut être téléchargé quand même, mais ces trous changent le prix.</p>
     <div class="controles">${liste.map(m => `<a class="controle ko" href="#${m.lien}">${icon("warn")}<span>${esc(m.texte)}</span></a>`).join("")}</div></div>`;
+}
+
+
+// ------------------------------------------------------------------ grille Agences : codes et rôles
+function agences() {
+  const out = [];
+  for (let c = 2; c <= 26; c++) {
+    const col = String.fromCharCode(64 + c), code = valeur(`Agences!${col}8`);
+    if (code === null || code === undefined || code === "") continue;
+    const sect = String(valeur(`Agences!${col}7`) ?? "").replace(/\s+/g, " ").trim(), chef = valeur(`Agences!${col}9`) ?? "";
+    out.push([code, `${code} · ${sect}${chef ? ` (${chef})` : ""}`]);
+  }
+  return out;
+}
+function rolesAgence() {
+  const out = [];
+  for (let r = 14; r <= 28; r++) { const v = valeur(`Agences!A${r}`); if (v) out.push(String(v)); }
+  out.splice(out.findIndex(x => /^Manager de sites 1/.test(x)), 0, "Manager de sites (auto)");
+  return out;
+}
+const datalistRoles = () => `<datalist id="dl-roles">${rolesAgence().map(r => `<option value="${attr(r)}"></option>`).join("")}</datalist>`;
+// « Sur MCO » : taux 0 € voulu (coût compris dans le MCO)
+function surMco(role) {
+  const code = valeur("FDV!O3"); if (!code || !role) return false;
+  let col = null;
+  for (let c = 2; c <= 26; c++) if (valeur(`Agences!${String.fromCharCode(64 + c)}8`) === code) col = String.fromCharCode(64 + c);
+  if (!col) return false;
+  for (let r = 14; r <= 28; r++) if (valeur(`Agences!A${r}`) === role) return /mco/i.test(String(valeur(`Agences!${col}${r}`) ?? ""));
+  return false;
 }

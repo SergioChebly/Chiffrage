@@ -1,0 +1,29 @@
+{
+ "format": "chiffrage-fdv",
+ "version": 2,
+ "id": "811485692253",
+ "session_id": null,
+ "cellules": {
+  "FDV!C6": "test 5",
+  "FDV!C4": 46452,
+  "FDV!C8": "test",
+  "FDV!C3": "test",
+  "FDV!O3": "SE2003",
+  "FDV!L4": "Adile MOUMINE",
+  "FDV!L5": "test",
+  "FDV!C5": "1253",
+  "FDV!F4": "X",
+  "Info CDC!C9": 46382,
+  "Info CDC!H8": 752,
+  "Info CDC!H10": 20,
+  "Info CDC!H14": 3,
+  "Analyse!E5": 1,
+  "Analyse!E7": 20,
+  "FDV!I12": 1,
+  "FDV!I15": 1,
+  "FDV!I20": 1,
+  "FDV!I26": 1200
+ },
+ "lignes": [],
+ "modifie_le": "2026-12-21T11:10:39"
+}

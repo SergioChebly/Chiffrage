@@ -454,6 +454,14 @@ table.xl td.xl-input { background: var(--xl-input-bg); color: var(--xl-input-fg)
   .who select { max-width: 11rem; }
   .who label > span { display: none; }
 }
+@media (max-width: 1100px) { .who select { max-width: 11rem; } .who input[type=text] { width: 8.5rem; } }
+@media (max-width: 640px) {
+  .who { order: 3; flex: 1 1 100%; flex-wrap: nowrap; }
+  .who label { flex: 1 1 0; min-width: 0; }
+  .who input[type=text], .who select { width: 100%; max-width: none; }
+  .nav { flex-wrap: wrap; }
+  .nav .saved { order: 3; flex: 1 1 100%; justify-content: center; }
+}
 @media (max-width: 640px) {
   .focus { padding: 1.4rem 1.1rem 1.1rem; }
   .sugg-row { grid-template-columns: 28px 1fr; }

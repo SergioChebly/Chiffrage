@@ -34,7 +34,7 @@ les deux peuvent être lancés en même temps.)
 1. **Matching** : comme dans l'outil sans FDV. « Continuer vers la FDV » est disponible à chaque étape :
    **le matching n'a pas besoin d'être fini**. Les lignes pas encore validées arrivent avec la décision « Non validé »
    et ne sont pas chiffrées.
-2. **Base FDV**, en 8 étapes (menu de gauche ; « Suivant » / « Précédent » en bas de page, et on
+2. **Base FDV**, en 8 étapes (menu de gauche ou barre d'étapes ; « Suivant » / « Précédent » en bas de page, et on
    peut aller directement à n'importe quelle étape) :
 
 | Étape | Contenu |
@@ -105,15 +105,22 @@ l'ancien. Un chiffrage = un fichier exporté `Base_FDV_<client>_<date>.xlsx`.
   En heures, l'outil en déduit le coefficient (Info CDC F46:F49 = heures / base ; base = préventif, Analyse D11, pour
   correctif et conduite ; préventif + correctif + conduite, Analyse D27, pour encadrement et GMAO). Les noms K_corr,
   K_cond, K_enc et K_gmao pointent sur ce coefficient retenu.
+- **Grille agences** (feuille `Agences` du template, copie de « THO 2026 Gestion - pour FDV ») : une colonne par
+  code agence (ligne 8), avec secteur (7), chef de département (9), MCO (10), FGx (11), IPD (12), taux par rôle
+  (14 à 28), véhicules en €/h (30 à 32) et prime d'astreinte hebdomadaire (B33). Dans la FDV, le **code d'agence**
+  (O3, étape Projet) remplit : chef de département (P3, et G79), secteur (Q3), MCO (B72), FGx (F73, part du prix de
+  vente comme MCO et MB), IPD (E44) et tous les taux (J11:J27, E31:E43) selon le rôle écrit dans la colonne des
+  libellés. « Sur MCO » : la case affiche « Sur MCO » (vide dans l'appli, avec la mention) et compte 0 €. « Manager de sites (auto) » = Manager de sites 1 si l'ETP du site (Analyse D8) > 4,
+  sinon Manager de sites 2. Véhicules (FDV lignes 55 à 57) : €/h × heures (fonction : heures du RA ; VUL électrique :
+  heures des techniciens si site itinérant). Astreinte (ligne 60) : prime × semaines (52 si des demandes d'astreinte
+  sont prévues). Pour ajouter un code ou changer un taux : modifier la feuille Agences (colonnes jusqu'à Z).
 - **Effectif** (Taux et marges, carte « Effectif ») : calculé d'après les heures (Analyse E5 techniciens, E7
   encadrement, arrondis à la personne supérieure). Un nombre saisi remplace le calcul (↺ pour y revenir) ; il pilote
   aussi le Matériel (véhicules, outillage, informatique).
 - **Taux et marges** : les libellés (Chef de service, Responsable de site, Technicien 1…) se renomment. Les heures
   calculées (Responsable d'affaires, Responsable de site, Méthode, Technicien 1) peuvent être remplacées par un
-  nombre ; le bouton ↺ à côté (ou une case vidée) revient au calcul. Les taux horaires sont pré-remplis avec des
-  **valeurs indicatives estimées, à valider** (salaire brut 2026 × charges / 1 575 h ; commentaire sur chaque cellule) :
-  Chef de service 67, Responsable d'affaires 57, Responsable de site 52, Méthode 39, Dépannage 36, Technicien 1 33,
-  Technicien 2 40 €/h. Ce sont des coûts (déboursés) : MCO et MB s'ajoutent ensuite.
+  nombre ; le bouton ↺ à côté (ou une case vidée) revient au calcul. Les taux horaires viennent de la grille
+  agences (voir ci-dessous) selon le rôle choisi dans la liste ; un taux saisi remplace la grille (↺ pour y revenir).
 
 ## Limites et points à savoir
 
